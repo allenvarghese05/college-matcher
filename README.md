@@ -8,27 +8,27 @@ A voice-and-text college counselor for US high school students. It talks with a 
 
 ## Results
 
-From [`docs/results.md`](docs/results.md): a live run of 36 simulated students, plus a labeled retrieval benchmark on 12 of them.
+From [`docs/results.md`](docs/results.md): a live run of 36 simulated students on the current app (`live-20261130-152135`, 2026-11-30: fixed retriever, follow-up questions, history caching), plus a labeled retrieval benchmark on 12 of them.
 
 | Metric | Value |
 |---|---|
-| **Groundedness** (claims verified against the database) | **0.997** (1,499 / 1,504) |
-| Recommended schools not in the retrieved set | 0 / 353 (enforced by the output schema) |
-| Sessions reaching recommendations | 36 / 36 |
-| Profile extraction precision / recall (all fields) | 0.88 / 0.73 |
-| **Retrieval recall@10**, hybrid + rerank (gold profile / end-to-end) | **0.60 / 0.61** (was 0.31 / 0.35 before the retriever fix) |
-| Turns per session (mean) | 10.3 |
-| Cost per session (mean) | $0.21 (Sonnet turns + one Opus recommendation) |
-| Reply time to first token, p50 / p95 | 1.9 s / 3.4 s |
-| Retrieval latency, p50 | 0.12 s |
-| Recommendation (Opus + retrieval + verification), p50 | 30 s |
+| **Groundedness** (claims verified against the database) | **0.997** (1,250 / 1,254) |
+| Recommended schools not in the retrieved set | 0 / 304 (enforced by the output schema) |
+| Sessions reaching recommendations | 33 / 36 (3 hit the 12-turn cap before the last readiness item) |
+| Profile extraction precision / recall (all fields) | 0.85 / 0.68 |
+| **Retrieval recall@10**, hybrid + rerank (gold profile / end-to-end) | **0.60 / 0.52** live (end-to-end is a lower bound: 13 of 120 top-10 slots are unlabeled schools; 0.31 / 0.35 before the retriever fix) |
+| Turns per session (mean) | 11.4 |
+| Cost per session (mean) | $0.18 ($0.19 for sessions that reached a recommendation: Sonnet turns + one Opus call) |
+| Reply time to first token, p50 / p95 | 1.8 s / 3.5 s |
+| Retrieval latency, p50 | 0.29 s |
+| Recommendation (Opus + retrieval + verification), p50 | 29 s |
 | Voice time to first audio, median (7 live Deepgram turns) | 3.1 s (range 2.3–3.3 s) |
 
-Groundedness, recommendation, cost, turn and latency rows come from the live run, which used the retriever *before* the fix below and the counselor *before* follow-ups were added (`counselor_reply.v3`); follow-ups add a few turns per session. The recall rows re-run the fixed retriever offline on the same 36 conversations' saved profiles, with no new LLM calls. Recommendations were not regenerated on the fixed retriever.
+Against the previous run (`live-full-1`, old retriever, no follow-ups): cost per session fell 13%, mostly because recommendations got cheaper (the fixed retriever passes fewer candidates to Opus) and three sessions made none. History caching saved about 21% per reply. The follow-up questions (2.4 per session) push readiness about two turns later, so 3 of 36 students ran out of the harness's 12 turns: two before giving their income, one an extraction miss. Follow-ups also crowd out the broad activities question (asked in 13 sessions, down from 29), which is the largest part of the drop in extraction recall. A real student can keep talking and the matches button stays, but matches arrive later. Details in `docs/results.md`. The run is text only, so it doesn't test the voice prompt.
 
 *recall@10*: how many of the system's top 10 a judge marked acceptable, out of the most that could be (10, or fewer if fewer schools are acceptable). *nDCG@10*: the same, but rewarding acceptable schools ranked higher. *Gold* runs retrieval on the student's hidden true profile; *end-to-end* runs it on the profile the counselor extracted from the conversation.
 
-**Retrieval ablation** (12 labeled students; every top-10 school judged):
+**Retrieval ablation** (12 labeled students; fixed retriever re-run offline on the previous run's saved profiles, every top-10 school judged):
 
 | Mode | recall@10 gold | recall@10 end-to-end | nDCG@10 gold |
 |---|---|---|---|
@@ -36,7 +36,7 @@ Groundedness, recommendation, cost, turn and latency rows come from the live run
 | + vector search (interests → majors) | 0.44 | 0.59 | 0.44 |
 | + transparent rerank | **0.60** | **0.61** | **0.56** |
 
-With the full pipeline, end-to-end recall (0.61) matches recall on the hidden gold profiles (0.60), so on this benchmark extraction loses little and retrieval is the bigger lever. In the weaker modes end-to-end even scores above gold; with 12 labeled students, treat gaps of this size as noise.
+In this offline re-score, end-to-end recall (0.61) matches recall on the hidden gold profiles (0.60), so on this benchmark extraction loses little and retrieval is the bigger lever. The live run's lower end-to-end figure (0.52) comes partly from unlabeled schools counted as misses, and partly from the profiles being extracted from different conversations. In the weaker modes end-to-end even scores above gold; with 12 labeled students, treat gaps of this size as noise.
 
 **Read these numbers with the caveats.** The students are invented and played by a local model (Qwen 2.5 7B, a different family from the counselor). The relevance labels were judged by Claude Opus under a frozen rubric, not by a human. The judge saw a shuffled, source-blind pool and left a one-line rationale per school (except the final top-up, which was all system picks, so the labeler could tell their source), but it is the same model family as the recommender. Between a third and a half of the recall gain (about 36–43% on gold profiles, 45–52% end-to-end, depending on how the two rules' overlap is counted) comes from two product rules that mirror the labeling rubric: a default budget per income bracket, and a cap on far reaches. The location-honesty fixes, which the rubric does not mirror, are the largest single step. Full caveats are in [`docs/results.md`](docs/results.md) and [`evals/labels/criteria.md`](evals/labels/criteria.md).
 
@@ -95,7 +95,7 @@ flowchart LR
   - **Voice style:** spoken turns add a short, conversational style guide to the counselor's instructions.
 
   `VOICE_PROVIDER=fake` runs the full voice UI without a Deepgram key. Measured with `make voice-probe` over 7 live turns: median TTFA 3.1 s, of which the counselor's first token is about 2.3 s, the final transcript about 0.1 s and the first TTS audio about 0.45 s. The probe feeds synthetic macOS `say` speech and marks end of speech at the last audio frame, so a real browser's voice-activity detection and Deepgram's 600 ms end-of-speech wait add delay on top, and a trailing-off sentence ("…and") waits up to 3 s for the rest; it doesn't play the audio either, so playback time is near zero.
-  **Latency experiments** ([`docs/voice_latency.md`](docs/voice_latency.md), $3.12 over three runs): most of the model's wait is thinking before it speaks. Replaying 57 real turns through five setups in one run, Haiku 5.5 got the first sentence ready in 0.68 s against 1.95 s for today's Sonnet (1.3 s sooner on the same turns) at about 1/20th of the cost. Sonnet with thinking off was 1.0 s sooner. A blind Opus judge showed no significant preference between either and today's replies at 30 turns (a weak test), but both write longer replies (about 8–9 more words on most turns), and the 40-word voice rule already fails on 61% of today's turns. Caching the conversation history didn't change speed but cut cost per turn by 21%, so replies now cache it while the 20-turn history window is still filling (after that the window slides and a cache would never be read back). A second run fixed reply length: voice prompt v2 brought Sonnet's replies from a median of 41 words (58% over 40) to 34 (5% over 40), with the blind judge split 26–25 at 57 turns. Haiku is still over 40 words on half its turns with v2, so the voice model stays Sonnet. v3 added review fixes (the five income ranges read out if a student is unsure, grades reassurance, a safety exception) and held the length when re-timed (4% over 40). The shorter prompts showed a new slip on 3 of 171 replies, the model correcting its own question out loud. v4, now active, adds a rule against it, not yet measured.
+  **Latency experiments** ([`docs/voice_latency.md`](docs/voice_latency.md), $3.12 over three runs): most of the model's wait is thinking before it speaks. Replaying 57 real turns through five setups in one run, Haiku 5.5 got the first sentence ready in 0.68 s against 1.95 s for today's Sonnet (1.3 s sooner on the same turns) at about 1/20th of the cost. Sonnet with thinking off was 1.0 s sooner. A blind Opus judge showed no significant preference between either and today's replies at 30 turns (a weak test), but both write longer replies (about 8–9 more words on most turns), and the 40-word voice rule already fails on 61% of today's turns. Caching the conversation history didn't change speed but cut cost per turn by 21%, so replies now cache it while the 20-message history window (about 10 exchanges) is still filling (after that the window slides and a cache would never be read back). A second run fixed reply length: voice prompt v2 brought Sonnet's replies from a median of 41 words (58% over 40) to 34 (5% over 40), with the blind judge split 26–25 at 57 turns. Haiku is still over 40 words on half its turns with v2, so the voice model stays Sonnet. v3 added review fixes (the five income ranges read out if a student is unsure, grades reassurance, a safety exception) and held the length when re-timed (4% over 40). The shorter prompts showed a new slip on 3 of 171 replies, the model correcting its own question out loud. v4, now active, adds a rule against it, not yet measured.
 - **Observability.** structlog JSON logs per stage with latency, tokens, cache reads/writes and cost. Every turn's metrics are persisted.
 
 Design detail lives in [`docs/SPEC.md`](docs/SPEC.md): decisions log, contracts, ER and class diagrams, retrieval, admission tiers, eval protocol and voice pipeline.
