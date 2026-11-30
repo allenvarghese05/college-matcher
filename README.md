@@ -95,7 +95,7 @@ flowchart LR
   - **Voice style:** spoken turns add a short, conversational style guide to the counselor's instructions.
 
   `VOICE_PROVIDER=fake` runs the full voice UI without a Deepgram key. Measured with `make voice-probe` over 7 live turns: median TTFA 3.1 s, of which the counselor's first token is about 2.3 s, the final transcript about 0.1 s and the first TTS audio about 0.45 s. The probe feeds synthetic macOS `say` speech and marks end of speech at the last audio frame, so a real browser's voice-activity detection and Deepgram's 600 ms end-of-speech wait add delay on top, and a trailing-off sentence ("…and") waits up to 3 s for the rest; it doesn't play the audio either, so playback time is near zero.
-  **Latency experiments** ([`docs/voice_latency.md`](docs/voice_latency.md), $1.52): most of the model's wait is thinking before it speaks. Replaying 57 real turns through five setups in one run, Haiku 5.5 got the first sentence ready in 0.68 s against 1.95 s for today's Sonnet (1.3 s sooner on the same turns) at about 1/20th of the cost. Sonnet with thinking off was 1.0 s sooner. A blind Opus judge showed no significant preference between either and today's replies at 30 turns (a weak test), but both write longer replies (about 8–9 more words on most turns), and the 40-word voice rule already fails on 61% of today's turns. Caching the conversation history didn't change speed but cut cost per turn by 21%. The voice model is unchanged until reply length is fixed and a larger quality check is run.
+  **Latency experiments** ([`docs/voice_latency.md`](docs/voice_latency.md), $1.52): most of the model's wait is thinking before it speaks. Replaying 57 real turns through five setups in one run, Haiku 5.5 got the first sentence ready in 0.68 s against 1.95 s for today's Sonnet (1.3 s sooner on the same turns) at about 1/20th of the cost. Sonnet with thinking off was 1.0 s sooner. A blind Opus judge showed no significant preference between either and today's replies at 30 turns (a weak test), but both write longer replies (about 8–9 more words on most turns), and the 40-word voice rule already fails on 61% of today's turns. Caching the conversation history didn't change speed but cut cost per turn by 21%, so replies now cache it while the 20-turn history window is still filling (after that the window slides and a cache would never be read back). The voice model is unchanged until reply length is fixed and a larger quality check is run.
 - **Observability.** structlog JSON logs per stage with latency, tokens, cache reads/writes and cost. Every turn's metrics are persisted.
 
 Design detail lives in [`docs/SPEC.md`](docs/SPEC.md): decisions log, contracts, ER and class diagrams, retrieval, admission tiers, eval protocol and voice pipeline.
@@ -126,7 +126,7 @@ Full dataset (2,343 bachelor's-granting schools, 67k programs): download the Col
 
 | Command | What it does |
 |---|---|
-| `make test` | 664 backend tests against a dedicated `*_test` database |
+| `make test` | 668 backend tests against a dedicated `*_test` database |
 | `make agree-human RATER=<name>` / `make agree-report` | blind second-rater pass on the label sample, and the agreement table |
 | `make lint` | ruff, ruff format, mypy |
 | `make recall-gate` | retrieval recall@10 on the committed bench slice vs `evals/bench/baseline.json` ($0, runs in CI) |

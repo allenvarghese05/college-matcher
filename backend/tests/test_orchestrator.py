@@ -234,6 +234,27 @@ async def test_unknown_session_raises(tmp_path: Path) -> None:
         await _collect(orch, uuid.uuid4(), "hi")
 
 
+async def test_history_is_cached_only_until_the_window_slides(tmp_path: Path) -> None:
+    fake = ScriptedAnthropic()
+    for _ in range(4):
+        fake.add_stream(ScriptedStream(chunks=["Nice. What else?"]))
+        fake.add_parse("ExtractionWire", _extraction())
+    orch = _orch(fake, tmp_path)
+    orch.history_window = 4
+    sid = await _new_session()
+    for text in ["hi", "I like math", "and art", "near home"]:
+        await _collect(orch, sid, text)
+
+    def marked(kw: dict) -> list[int]:  # type: ignore[type-arg]
+        return [i for i, m in enumerate(kw["messages"]) if isinstance(m["content"], list)]
+
+    calls = _reply_calls(fake)
+    # window still starts at turn 0: newest user message marked (it sits before the note)
+    assert marked(calls[0]) == [0] and marked(calls[1]) == [2]
+    assert marked(calls[2]) == [4]  # window just full (4 turns), still from turn 0
+    assert marked(calls[3]) == []  # window slid (starts at turn 2): never read back
+
+
 def test_reply_messages_window_starts_with_user_and_ends_with_note() -> None:
     history = [
         HistoryTurn(3, "assistant", "orphan reply"),

@@ -79,17 +79,20 @@ The `sonnet-cache` row is a built-in noise check. It sends the same content as t
 
 | Change | Speed | Quality | Cost | Verdict |
 |---|---|---|---|---|
-| Cache the history | No gain | Same content, no change | −21% per turn | **Worth doing**: free money |
+| Cache the history | No gain | Same content, no change | −21% per turn, inside the window | **Done**, for turns inside the history window |
 | Haiku 5.5 | First sentence 1.3 s sooner | No significant judge preference at n=30 (weak test); longer replies; a few misreadings | −96% per turn | **Promising**; needs a bigger quality check and a length fix first |
 | Sonnet, thinking off | 1.0 s sooner | No significant judge preference at n=30; longer replies | −24% per turn | Haiku does the same job faster and cheaper |
 | Haiku, thinking off | 1.05 s sooner | Same as Haiku | −96% | No gain over Haiku with thinking on |
 
 Estimated effect on the whole spoken turn (not measured end to end): the probe's 3.1 s wait had about 2.3 s of model time. Taking 1.3 s off that would bring a typical spoken reply to roughly 2 s.
 
-Not changed yet, on purpose. Switching the voice model changes what students hear, so that decision waits for: (1) a fix for reply length that holds on whichever model is used, since all setups break the 40-word rule; and (2) a larger blind check, roughly 100 turns or more, enough to see a real quality difference if there is one. The history cache is a safe change to make on its own.
+**Done since:** counselor replies (text and voice) now cache the history while the history window is still filling: `LLMClient.stream_text(cache_history=True)` adds the breakpoint on the newest user message (`app.core.llm.with_history_breakpoint`, shared with this harness). The window holds the last 20 turns. After 10 exchanges it slides forward each turn, so the start of the history changes and a cached copy would never be read back. The marker would then only add the 25% cache-write charge. The orchestrator therefore stops adding it once the window no longer starts at the session's first turn (`history[0].idx == 0`), and long conversations keep caching only the system prompt, as before. The −21% was measured on turns inside the window (the harness picks up to 10 turns per conversation), so it applies to those turns, not to every reply. The `sonnet` setup in the harness still sends the old, uncached request, so `voice-latency-1` stays comparable.
+
+The voice model is not changed yet, on purpose. Switching it changes what students hear, so that decision waits for: (1) a fix for reply length that holds on whichever model is used, since all setups break the 40-word rule; and (2) a larger blind check, roughly 100 turns or more, enough to see a real quality difference if there is one.
 
 ## 6. Trials and errors
 
+- **The "free" cache had a catch.** My first version cached the history on every reply. The reviewer pointed out that once the 20-turn window starts sliding, the cached prefix changes every turn: each turn would pay the cache-write charge and never read it back, so long conversations would cost *more*. The measurement couldn't have shown this: the harness replays at most 10 turns per conversation, and it groups recorded requests by their first message, so a turn after the window slides would land in a different "conversation" anyway. The cache is now added only while the window still starts at the first turn.
 - **The first guess was half right.** I expected caching to be the small lever and thinking the big one. Speed-wise that held. But I nearly left caching out altogether, and it turned out to be the clearest win, just on cost.
 - **The output log looked frozen.** The first background run printed nothing for minutes, because Python buffers output when it's redirected to a file. The results file was being written the whole time. The judge run used `python -u`.
 - **A one-turn smoke test first** ($0.02) caught nothing, but it confirmed that every setup's settings were accepted (thinking off is spelled differently on Sonnet 5.5 and Haiku 5.5) before 285 calls were spent.

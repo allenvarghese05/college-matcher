@@ -456,6 +456,9 @@ class CounselorOrchestrator:
             build_reply_messages(history, text, prev_profile, topic),
             effort=self.reply_effort,
             max_tokens=self.reply_max_tokens,
+            # Cache the history only while the window still starts at the session's first
+            # turn: once it slides, the prefix changes every turn and is never read back.
+            cache_history=not history or history[0].idx == 0,
         )
         reply_parts: list[str] = []
         reply_error: str | None = None

@@ -19,6 +19,7 @@ from app.core.llm import (
     request_key,
     use_stage,
     wire_schema,
+    with_history_breakpoint,
 )
 from app.core.logging import Stage
 from tests.counselor_fixtures import ScriptedAnthropic, ScriptedParse, ScriptedStream, usage
@@ -92,6 +93,54 @@ async def test_stream_api_params_cache_effort_no_prefill(tmp_path: Path) -> None
     assert "thinking" not in kw and "tool_choice" not in kw and "temperature" not in kw
     assert kw["messages"][-1]["role"] != "assistant"  # no prefill
     assert not list(tmp_path.glob("*.json"))  # live mode doesn't write cassettes
+
+
+CACHE = {"cache_control": {"type": "ephemeral"}}
+REPLY_MSGS = [
+    {"role": "user", "content": "hi"},
+    {"role": "assistant", "content": "hello"},
+    {"role": "user", "content": "I like math"},
+    {"role": "system", "content": "note"},
+]
+
+
+async def test_stream_caches_history_on_the_wire_not_in_the_cassette(tmp_path: Path) -> None:
+    fake = ScriptedAnthropic()
+    fake.add_stream(ScriptedStream(chunks=["ok"]))
+    rec = LLMClient(mode="record", cassette_dir=tmp_path, anthropic_client=fake)
+    stream = rec.stream_text(
+        SONNET, SYSTEM, REPLY_MSGS, effort="low", max_tokens=9, cache_history=True
+    )
+    _ = [c async for c in stream]
+    sent = fake.calls[0][1]["messages"]
+    assert sent[2]["content"] == [{"type": "text", "text": "I like math", **CACHE}]
+    assert sent[0]["content"] == "hi" and sent[3]["content"] == "note"  # one breakpoint only
+    assert REPLY_MSGS[2]["content"] == "I like math"  # caller's list untouched
+    plain = {"model": SONNET, "system": SYSTEM, "messages": REPLY_MSGS, "schema": None,
+             "params": {"effort": "low", "max_tokens": 9}}  # fmt: skip
+    cas_file = next(tmp_path.glob("stream-*.json"))
+    assert cas_file.name == f"stream-{request_key('stream', plain)}.json"  # key ignores marker
+    assert json.loads(cas_file.read_text())["request"]["messages"] == REPLY_MSGS
+
+
+async def test_stream_does_not_cache_history_by_default(tmp_path: Path) -> None:
+    fake = ScriptedAnthropic()
+    fake.add_stream(ScriptedStream(chunks=["ok"]))
+    client = LLMClient(mode="live", cassette_dir=tmp_path, anthropic_client=fake)
+    stream = client.stream_text(SONNET, SYSTEM, REPLY_MSGS, effort="low", max_tokens=9)
+    _ = [c async for c in stream]
+    assert fake.calls[0][1]["messages"] == REPLY_MSGS
+
+
+def test_history_breakpoint_edge_cases() -> None:
+    assert with_history_breakpoint([]) == []
+    only_system = [{"role": "system", "content": "note"}]
+    assert with_history_breakpoint(only_system) == only_system
+    a, b = {"type": "text", "text": "a"}, {"type": "text", "text": "b"}
+    blocks = [{"role": "user", "content": [a, b]}]
+    out = with_history_breakpoint(blocks)
+    assert out[0]["content"] == [a, {**b, **CACHE}]
+    assert "cache_control" not in blocks[0]["content"][1]  # input untouched
 
 
 async def test_parse_pydantic_record_replay(tmp_path: Path) -> None:

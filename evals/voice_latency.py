@@ -48,6 +48,8 @@ from collections import defaultdict  # noqa: E402
 from dataclasses import dataclass, field  # noqa: E402
 from typing import Any  # noqa: E402
 
+from app.core.llm import with_history_breakpoint  # noqa: E402
+
 RECORDINGS = _REPO / "evals" / "recordings"
 RUNS = _REPO / "evals" / "voice_latency"  # committed run data (small: ~300 KB a run)
 SEED = 20261129
@@ -118,24 +120,6 @@ def pick(conversations: list[list[dict[str, Any]]], n: int, max_turns: int) -> l
     rng = random.Random(SEED)
     chosen = rng.sample(conversations, min(n, len(conversations)))
     return [c[:max_turns] for c in chosen]
-
-
-def with_history_breakpoint(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Copy of ``messages`` with a cache breakpoint on the newest user message.
-
-    The last message is the per-turn counselor note (changes every turn), so the
-    breakpoint goes on the user message before it: the next turn's request repeats
-    that prefix exactly and reads it from cache.
-    """
-    msgs = [dict(m) for m in messages]
-    for i in range(len(msgs) - 1, -1, -1):
-        if msgs[i]["role"] == "user":
-            text = msgs[i]["content"]
-            msgs[i]["content"] = [
-                {"type": "text", "text": text, "cache_control": {"type": "ephemeral"}}
-            ]
-            break
-    return msgs
 
 
 # ------------------------------------------------------------------ timing one call
@@ -224,7 +208,7 @@ async def run(args: argparse.Namespace) -> None:
     calls = out / "calls.jsonl"
     if calls.exists():
         raise SystemExit(f"{calls} exists; pick a new --out")
-    meta = {
+    meta: dict[str, Any] = {
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "arms": [a.__dict__ for a in arms],
         "conversations": len(convs),
