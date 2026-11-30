@@ -1,0 +1,57 @@
+{
+  "started_at": "2026-11-29T22:55:32",
+  "arms": [
+    {
+      "name": "sonnet",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "thinking": null,
+      "cache_history": false,
+      "note": "today: Sonnet 5.5, low effort, adaptive thinking"
+    },
+    {
+      "name": "sonnet-nothink",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "thinking": {
+        "type": "between_tools"
+      },
+      "cache_history": false,
+      "note": "thinking off (between_tools)"
+    },
+    {
+      "name": "sonnet-cache",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "thinking": null,
+      "cache_history": true,
+      "note": "also cache the history (breakpoint on the newest user message)"
+    },
+    {
+      "name": "haiku",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "thinking": null,
+      "cache_history": false,
+      "note": "Haiku 5.5, low effort, adaptive thinking"
+    },
+    {
+      "name": "haiku-nothink",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "thinking": {
+        "type": "disabled"
+      },
+      "cache_history": false,
+      "note": "Haiku 5.5, thinking off"
+    }
+  ],
+  "conversations": 6,
+  "turns": 57,
+  "seed": 20261129,
+  "finished_at": "2026-11-29T23:04:21",
+  "cost_usd": 0.6454,
+  "smoke_test_cost_usd": 0.02,
+  "judge_cost_usd": 0.851,
+  "judge_note": "judge.jsonl for this run predates the arm_shown_as/winner fields; the A/B order can be rebuilt by replaying random.Random(SEED) over the judged pairs in order (no resumed runs)."
+}
