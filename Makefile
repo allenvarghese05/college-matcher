@@ -1,6 +1,7 @@
 .PHONY: voice-probe setup db-up db-down dev-api test lint fmt migrate data data-sample data-cip-download eval dev-web \
 	eval-db eval-replay eval-record-smoke eval-live pool label \
-	agree-human agree-judge agree-report recall-gate recall-gate-export
+	agree-human agree-judge agree-report recall-gate recall-gate-export \
+	voice-latency voice-latency-judge voice-latency-report
 
 BACKEND := backend
 
@@ -149,6 +150,19 @@ agree-judge:
 
 agree-report:
 	cd $(BACKEND) && uv run python ../evals/labels/agreement.py report
+
+# Voice reply latency experiments (billed: ~$0.65 run, ~$0.85 judge; see docs/voice_latency.md).
+# voice-latency writes a NEW run dir (VL_OUT); judge/report read VL_RUN.
+VL_OUT ?= ../evals/voice_latency/voice-latency-2
+VL_RUN ?= ../evals/voice_latency/voice-latency-1
+voice-latency:
+	cd $(BACKEND) && env -u ANTHROPIC_API_KEY uv run python ../evals/voice_latency.py run --out $(VL_OUT) $(ARGS)
+
+voice-latency-judge:
+	cd $(BACKEND) && env -u ANTHROPIC_API_KEY uv run python ../evals/voice_latency.py judge --run $(VL_RUN) $(ARGS)
+
+voice-latency-report:
+	cd $(BACKEND) && uv run python ../evals/voice_latency.py report --run $(VL_RUN)
 
 # ---- Web ----
 

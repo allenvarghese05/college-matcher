@@ -23,6 +23,10 @@ PRICES: dict[str, ModelPrice] = {
     "claude-opus-5-5": ModelPrice(
         input_per_m=4.00, output_per_m=20.00, cache_read_per_m=0.20, cache_write_per_m=5.00
     ),
+    # Prompts up to 100K tokens (above that: $0.50 / $2.50); voice turns are ~3K.
+    "claude-haiku-5-5": ModelPrice(
+        input_per_m=0.10, output_per_m=0.50, cache_read_per_m=0.01, cache_write_per_m=0.125
+    ),
 }
 
 _PER = 1_000_000
