@@ -40,6 +40,16 @@ With the full pipeline, end-to-end recall (0.62) matches recall on the hidden go
 
 **Read these numbers with the caveats.** The students are invented and played by a local model (Qwen 2.5 7B, a different family from the counselor). The relevance labels were judged by Claude Opus under a frozen rubric, not by a human. The judge saw a shuffled, source-blind pool and left a one-line rationale per school (except the final top-up, which was all system picks, so the labeler could tell their source), but it is the same model family as the recommender. Between a third and a half of the recall gain (about 36–43% on gold profiles, 45–52% end-to-end, depending on how the two rules' overlap is counted) comes from two product rules that mirror the labeling rubric: a default budget per income bracket, and a cap on far reaches. The location-honesty fixes, which the rubric does not mirror, are the largest single step. Full caveats are in [`docs/results.md`](docs/results.md) and [`evals/labels/criteria.md`](evals/labels/criteria.md).
 
+**Label cross-check** ([`docs/label_agreement.md`](docs/label_agreement.md)). Other raters re-scored the soft-fit judgment blind, on a fixed sample of 122 judged schools across all 12 labeled students:
+
+| Rater vs the Opus labels | Same acceptable call | Cohen's κ |
+|---|---|---|
+| GPT-6.2 Astra | 70% | 0.38 (0.51 without one student) |
+| Qwen 2.5 7B (local) | 65% | 0.29 |
+| Project owner (human, not a counselor) | 52% | 0.01 |
+
+Models from different families agree fairly, and the strongest pair agrees most. On the one student where they split (fashion interest, marketing-only schools), GPT and the human both disagree with Opus. The human is furthest from all three models, mainly because the models use knowledge about individual schools that isn't on the student card. The hard criteria come from data and are unaffected. But the soft-fit part of the labels, and so recall@10, measure agreement with one careful judge's view of fit, not an objective truth. The next step is a working counselor scoring a sample with the same tool.
+
 ## How it works
 
 ```mermaid
@@ -105,6 +115,7 @@ Full dataset (2,343 bachelor's-granting schools, 67k programs): download the Col
 | Command | What it does |
 |---|---|
 | `make test` | 598 backend tests against a dedicated `*_test` database |
+| `make agree-human RATER=<name>` / `make agree-report` | blind second-rater pass on the label sample, and the agreement table |
 | `make lint` | ruff, ruff format, mypy |
 | `make eval-replay` | 3-persona eval from committed cassettes ($0, no key) |
 | `CONFIRM=1 make eval-live EVAL_MAX_COST=15` | all 36 personas live, with a hard budget guard; writes `docs/results.md` (needs the full dataset) |
@@ -134,4 +145,4 @@ docs/           SPEC.md, results.md, data_coverage.md
 - Scorecard data limits: program earnings exist for about 39% of programs (covering ~83% of graduates), and SAT/ACT ranges for under half of schools. These are shown as missing, never guessed.
 - Only students are supported. No parent or counselor accounts, no saved lists, not hosted.
 - "Far from home" is only partly modelled. The profile has no minimum-distance field.
-- One labeler, and it is an LLM. There is no human inter-rater agreement yet.
+- The labels come from one LLM judge. Cross-checks with two other model families agree only fairly (κ 0.29–0.38), and a non-expert human doesn't agree with it beyond chance. No domain expert has labeled yet.

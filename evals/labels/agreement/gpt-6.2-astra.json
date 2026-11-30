@@ -1,0 +1,521 @@
+{
+ "base_url": "https://api.openai.com/v1",
+ "finished_at": "2026-11-29",
+ "kind": "model",
+ "model": "gpt-6.2-astra",
+ "rater": "gpt-6.2-astra",
+ "scores": {
+  "aaliyah-ga": {
+   "138558": {
+    "s1": 1,
+    "why": "ABAC\u2019s biology major offers a direct pre-med path, but its estimated net price is $482 a year above her family\u2019s stated limit."
+   },
+   "138901": {
+    "s1": 2,
+    "why": "The biology bachelor's offers a direct premed path in her Atlanta community, and the $2,114 net price is well below her family's $5,000 cap."
+   },
+   "139463": {
+    "s1": 2,
+    "why": "Dalton State\u2019s biology major offers a direct path to med school prerequisites, and its $1,524 net price is comfortably below her $5,000 annual cap."
+   },
+   "139621": {
+    "s1": 1,
+    "why": "Biology provides a pre-med path, but the $5,628 net price is $628 above what her family says it can manage each year."
+   },
+   "139700": {
+    "s1": 1,
+    "why": "Georgia Highlands is close to home and within her $5,000 cap, but general health sciences is less directly aligned with her biomedical research and pre-med goals than biology or biomedical sciences."
+   },
+   "149772": {
+    "s1": 1,
+    "why": "Biology offers a direct pre-med path and the $3,427 out-of-state estimate fits her cap, but Illinois is outside her preferred Southern regions."
+   },
+   "156295": {
+    "s1": 2,
+    "why": "Berea\u2019s biology major offers a direct pre-med path, and its first-generation support fits her needs, though the estimated net price is $373 above her annual cap."
+   },
+   "160065": {
+    "s1": 2,
+    "why": "Biology and pre-med studies offer a direct path toward medical school, and the estimated $4,833 net price is within her family\u2019s cap."
+   },
+   "229887": {
+    "s1": 1,
+    "why": "Wiley\u2019s biology major is a direct route to pre-med coursework, but its $5,259 net price is $259 above her family\u2019s annual cap."
+   }
+  },
+  "bella-la": {
+   "159416": {
+    "s1": 0,
+    "why": "Marketing could help Bella sell a clothing line, but it is not fashion merchandising, and the $9,122 net price far exceeds her firm $2,000 annual cap."
+   },
+   "159647": {
+    "s1": 0,
+    "why": "Apparel and Textiles fits her clothing-line goal, but the $8,771 annual net price exceeds her firm cap by $6,771."
+   },
+   "159717": {
+    "s1": 0,
+    "why": "Marketing is adjacent to fashion merchandising, but McNeese\u2019s $8,834 annual net price is more than four times her firm $2,000 cap."
+   },
+   "159939": {
+    "s1": 0,
+    "why": "Marketing could help Bella promote a clothing line, but it is not fashion merchandising, and the $7,223 net price exceeds her firm annual cap by $5,223."
+   },
+   "159966": {
+    "s1": 0,
+    "why": "Marketing could help Bella sell a clothing line, but it is not fashion merchandising, and the $10,478 annual net price far exceeds her firm $2,000 cap."
+   },
+   "159993": {
+    "s1": 0,
+    "why": "Marketing could help Bella sell a clothing line, but it is not fashion merchandising, and the $11,277 annual net price far exceeds her firm $2,000 cap."
+   },
+   "160065": {
+    "s1": 0,
+    "why": "General marketing lacks the fashion merchandising focus Bella wants, and the $5,905 net price exceeds her firm $2,000 cap."
+   },
+   "160612": {
+    "s1": 0,
+    "why": "Marketing is adjacent to fashion merchandising, but the $9,771 annual net price is $7,771 above Bella\u2019s firm cap."
+   },
+   "160658": {
+    "s1": 1,
+    "why": "Design and marketing could help Bella build a clothing line, but neither listed program focuses on fashion merchandising or styling."
+   },
+   "175616": {
+    "s1": 0,
+    "why": "Marketing could help Bella sell a clothing line, but it lacks a fashion focus, and the $7,013 estimated annual net price far exceeds her firm $2,000 cap."
+   },
+   "176053": {
+    "s1": 0,
+    "why": "Design and marketing are adjacent to fashion merchandising, but the $13,321 annual net price far exceeds her firm $2,000 cap."
+   },
+   "227863": {
+    "s1": 0,
+    "why": "Marketing is only an indirect path to fashion merchandising, and the $12,963 net price far exceeds Bella\u2019s firm $2,000 annual cap."
+   }
+  },
+  "destiny-ms": {
+   "106342": {
+    "s1": 1,
+    "why": "The nursing program aligns with her BSN goal, but Batesville is near her distance limit, making weekly trips home to care for her grandmother a stretch."
+   },
+   "176017": {
+    "s1": 2,
+    "why": "Ole Miss offers a direct path to a BSN and is close enough to Greenwood for Destiny to care for her grandmother on weekends."
+   },
+   "176035": {
+    "s1": 2,
+    "why": "The BSN program directly prepares her to become a nurse, and Columbus is close enough for weekend visits to care for her grandmother."
+   },
+   "219639": {
+    "s1": 2,
+    "why": "The BSN directly supports her goal of becoming a nurse, and Memphis is close enough for her to care for her grandmother on weekends."
+   },
+   "220701": {
+    "s1": 1,
+    "why": "The BSN is a direct path to her nursing goal, but Pulaski is a bit farther than she wants for weekend trips to care for her grandmother."
+   },
+   "442569": {
+    "s1": 0,
+    "why": "Grantham\u2019s online RN-to-BSN program is for licensed nurses, not a high school graduate seeking her first RN license."
+   }
+  },
+  "ethan-vt": {
+   "107983": {
+    "s1": 1,
+    "why": "Physics is a direct path toward studying black holes, but this small Arkansas campus is short of Ethan\u2019s 2,000-mile ideal and outside his preferred western regions."
+   },
+   "110413": {
+    "s1": 1,
+    "why": "Physics and geosciences directly support his astronomy and climate goals on the West Coast, but the 2,296-student undergraduate campus is smaller than he wants."
+   },
+   "126562": {
+    "s1": 2,
+    "why": "Physics is a direct path toward studying black holes, and this medium-sized Mountain West campus is far from Vermont and close to rock climbing."
+   },
+   "127918": {
+    "s1": 1,
+    "why": "Physics fits his interest in astronomy and Denver offers mountain climbing, but Regis is smaller than he wants and short of his ideal West Coast distance."
+   },
+   "154235": {
+    "s1": 0,
+    "why": "Physics supports his astronomy goal, but this small Iowa campus is only 941 miles from Vermont, well short of the roughly 2,000 miles west he wants to go."
+   },
+   "170806": {
+    "s1": 0,
+    "why": "Madonna\u2019s conservation program is only tangential to Ethan\u2019s astronomy and climate goals, and its small Michigan campus is much closer to Vermont than he wants."
+   },
+   "176947": {
+    "s1": 0,
+    "why": "Physics fits his astronomy goal, but this small Missouri campus is well short of the roughly 2,000-mile move west he wants."
+   },
+   "192703": {
+    "s1": 0,
+    "why": "Physics and atmospheric science fit his goals, but Riverdale is only 271 miles from Vermont when he explicitly wants to move roughly 2,000 miles away."
+   },
+   "221519": {
+    "s1": 0,
+    "why": "Physics and geosciences fit his goals, but Sewanee is smaller than he wants and its Tennessee campus falls well short of his stated wish to go roughly 2,000 miles west."
+   },
+   "224004": {
+    "s1": 0,
+    "why": "Conservation is only an indirect route to climate science, and this small Texas campus misses his preference for a medium-sized school in the West."
+   },
+   "243780": {
+    "s1": 0,
+    "why": "Physics and atmospheric science fit his goals, but Purdue is much larger than he wants, only 794 miles from Vermont, and over budget at the out-of-state price."
+   },
+   "433660": {
+    "s1": 1,
+    "why": "Physics and geosciences directly support Ethan\u2019s goals, but Fort Myers is closer than he hoped and outside his preferred western regions."
+   }
+  },
+  "hannah-mt": {
+   "127060": {
+    "s1": 0,
+    "why": "Animal science fits her interests, but a 6,000-student campus in Denver clearly conflicts with her wish for a small, quiet rural college."
+   },
+   "142522": {
+    "s1": 0,
+    "why": "Animal science and wildlife management match her goals, but a university with over 44,000 undergraduates clearly conflicts with her wish for a small, quiet campus."
+   },
+   "180461": {
+    "s1": 0,
+    "why": "Animal science and wildlife both fit her outdoor career goals, but a city campus with over 14,000 undergrads clearly conflicts with her wish for a small, quiet rural college."
+   },
+   "180489": {
+    "s1": 1,
+    "why": "The wildlife management program fits her goal of outdoor wildlife work, but a midsize Missoula campus is a step away from the small, rural college she wants."
+   },
+   "180647": {
+    "s1": 2,
+    "why": "Wildlife and wildlands management directly fits her interest in outdoor wildlife work, and the small rural campus matches her wish for a quiet college."
+   },
+   "200572": {
+    "s1": 2,
+    "why": "The wildlife management program directly supports her goal of working outdoors with wildlife, and the 958-student campus in a small town fits her wish for a quiet college."
+   },
+   "230038": {
+    "s1": 0,
+    "why": "Zoology fits her wildlife interest, but BYU\u2019s city campus of nearly 33,000 undergraduates is exactly the kind of setting she finds intimidating."
+   },
+   "230782": {
+    "s1": 0,
+    "why": "Zoology fits her wildlife interest, but Weber State\u2019s 16,360-student city campus conflicts with her explicit wish for a small, quiet rural college."
+   },
+   "235431": {
+    "s1": 0,
+    "why": "Medical assisting prepares her to care for people rather than animals, and Highline\u2019s suburban setting misses her rural preference."
+   },
+   "236692": {
+    "s1": 0,
+    "why": "The matched allied health program does not point to animal or wildlife work, and the city campus conflicts with her rural preference."
+   }
+  },
+  "jose-nm": {
+   "127918": {
+    "s1": 1,
+    "why": "Regis is in his preferred Mountain West region, but its conservation program is an adjacent path rather than direct training in forestry or wildland fire."
+   },
+   "128106": {
+    "s1": 1,
+    "why": "Pueblo fits his Mountain West preference, but natural resources conservation is an adjacent path rather than a forestry or wildland fire program."
+   },
+   "142522": {
+    "s1": 1,
+    "why": "Rexburg fits his Mountain West preference, but wildlife and wildlands management is an adjacent path rather than a forestry or wildland fire program."
+   },
+   "180203": {
+    "s1": 1,
+    "why": "Ecology is relevant to ranger work, and Montana fits his revised western range, but the program is less direct than forestry or wildland fire training."
+   },
+   "180647": {
+    "s1": 2,
+    "why": "The forestry program in rural Montana directly supports Jos\u00e9\u2019s goal of working in mountain forests, and it fits his stated willingness to move West."
+   },
+   "182005": {
+    "s1": 1,
+    "why": "Nevada fits his Western range, but conservation and fire protection are adjacent options rather than dedicated forestry or wildland fire programs."
+   },
+   "187596": {
+    "s1": 1,
+    "why": "The rural New Mexico setting fits Jos\u00e9\u2019s outdoor interests, but natural resources conservation is an adjacent path rather than a forestry or wildland fire program."
+   },
+   "187648": {
+    "s1": 1,
+    "why": "Wildlife and wildlands management fits Jose\u2019s interest in ranger work, but it is an adjacent path rather than a forestry or wildland fire program."
+   },
+   "188030": {
+    "s1": 1,
+    "why": "NMSU is affordable and close to family, but wildlife and wildlands management is an adjacent path rather than a dedicated forestry or wildland fire program."
+   },
+   "188304": {
+    "s1": 1,
+    "why": "Silver City keeps Jos\u00e9 close to family and the Gila National Forest, but the listed programs focus on conservation and wildlife rather than forestry or wildland fire."
+   },
+   "230038": {
+    "s1": 1,
+    "why": "Provo fits his Mountain West preference, but ecology is an adjacent field rather than a direct path to forestry or wildland fire work."
+   },
+   "230807": {
+    "s1": 1,
+    "why": "Salt Lake City fits his Mountain West preference, but conservation is an adjacent field rather than a direct forestry or wildland fire program."
+   }
+  },
+  "kenji-hi": {
+   "141361": {
+    "s1": 0,
+    "why": "Communication and Media Studies is only adjacent to film production, and rural Young Harris conflicts with Kenji\u2019s wish to study in a city where the film industry works."
+   },
+   "157076": {
+    "s1": 0,
+    "why": "Communication and Media Studies is not a direct path to directing or cinematography, and Owensboro lacks the film-industry access Kenji wants."
+   },
+   "171146": {
+    "s1": 0,
+    "why": "The media programs are not direct paths to directing or cinematography, and Flint lacks the major film-industry presence Kenji wants."
+   },
+   "174844": {
+    "s1": 0,
+    "why": "St. Olaf offers film studies, but its small-town Minnesota campus is far from the city-based film industry where Kenji wants to train and find production work."
+   },
+   "190549": {
+    "s1": 2,
+    "why": "Brooklyn College offers hands-on film production training for directing and cinematography in New York City, where Kenji wants access to the film industry."
+   },
+   "190664": {
+    "s1": 2,
+    "why": "Queens College pairs a film/video program with access to New York City\u2019s production industry, matching Kenji\u2019s goal of directing films or working as a cinematographer."
+   },
+   "192749": {
+    "s1": 1,
+    "why": "The film/video program supports Kenji\u2019s directing and cinematography goals, but suburban Purchase is near New York City rather than in the industry hub he wants."
+   },
+   "203465": {
+    "s1": 0,
+    "why": "Neither listed program offers a clear path into directing or cinematography, and suburban North Canton lacks the film-industry access Kenji wants."
+   },
+   "205957": {
+    "s1": 0,
+    "why": "Communication and Media Studies is not a direct path to directing or cinematography, and Steubenville lacks the film-industry access Kenji wants."
+   },
+   "211468": {
+    "s1": 0,
+    "why": "Cedar Crest\u2019s communication and digital media programs are not a direct film-production path, and Allentown lacks the major film-industry presence Kenji wants."
+   },
+   "217633": {
+    "s1": 0,
+    "why": "The film program is relevant, but Anderson, South Carolina, is outside Kenji\u2019s preferred regions and lacks the major production hub he wants for launching his career."
+   },
+   "447689": {
+    "s1": 1,
+    "why": "The film program supports his directing and cinematography goals, but suburban Lawrenceville is near Atlanta\u2019s production industry rather than in the city setting he wants."
+   }
+  },
+  "luis-il": {
+   "143118": {
+    "s1": 1,
+    "why": "Business management is relevant to running a warehouse but less direct than supply chain management, and the 37-mile suburban commute could be tough alongside night shifts."
+   },
+   "144005": {
+    "s1": 1,
+    "why": "Chicago State\u2019s low cost and short commute fit Luis\u2019s need to keep his warehouse job, but the listed business program is broader than supply chain management."
+   },
+   "145336": {
+    "s1": 1,
+    "why": "The suburban campus is within commuting range of Little Village, but its general business program is less direct than a supply chain major for Luis\u2019s warehouse management goal."
+   },
+   "145497": {
+    "s1": 0,
+    "why": "Skokie is within commuting range, but the college\u2019s focus on Jewish religious study and general business rather than supply chain makes it a poor fit for his warehouse operations goal."
+   },
+   "145619": {
+    "s1": 1,
+    "why": "Benedictine is within commuting distance of his Chicago job, but Lisle is suburban and the listed business programs are broader than supply chain management."
+   },
+   "147536": {
+    "s1": 1,
+    "why": "The Chicago location lets Luis commute and keep his warehouse job, but the listed business programs are adjacent to supply chain rather than a direct logistics track."
+   },
+   "148627": {
+    "s1": 1,
+    "why": "Saint Xavier is close enough for Luis to commute and keep his warehouse job, but the listed business program is broader than the supply chain training he wants."
+   },
+   "150677": {
+    "s1": 0,
+    "why": "Grace\u2019s general business program is adjacent to supply chain, but its Winona Lake campus is too far from Chicago for a practical commute to his warehouse job."
+   },
+   "172699": {
+    "s1": 0,
+    "why": "Kalamazoo is too far from Little Village for Luis to commute to campus and keep his Chicago warehouse job, despite the relevant operations programs."
+   },
+   "239318": {
+    "s1": 0,
+    "why": "Industrial engineering is relevant to warehouse operations, but commuting 82 miles each way to Milwaukee is impractical for Luis while he works nights in Chicago."
+   },
+   "451750": {
+    "s1": 0,
+    "why": "Wauwatosa is too far for a practical commute from Little Village while Luis works nights, and general business is less direct than supply chain management."
+   },
+   "490805": {
+    "s1": 1,
+    "why": "Business operations is relevant to running a warehouse, and Hammond is commutable from Chicago, though its suburban setting is not his preferred city environment."
+   }
+  },
+  "marcus-al": {
+   "139700": {
+    "s1": 2,
+    "why": "Construction management builds on Marcus\u2019s framing experience and prepares him to manage homebuilding projects for his own company."
+   }
+  },
+  "maya-oh": {
+   "144962": {
+    "s1": 1,
+    "why": "Elmhurst\u2019s design and studio arts programs fit Maya\u2019s interest in drawing, but neither shows a clear path to designing and prototyping everyday products."
+   },
+   "147679": {
+    "s1": 1,
+    "why": "Mechanical engineering and studio art each fit part of Maya\u2019s goal, but neither directly combines sketching and building everyday products the way industrial design does."
+   },
+   "152567": {
+    "s1": 1,
+    "why": "Trine\u2019s mechanical engineering and drafting programs suit Maya\u2019s interest in how bikes work, but neither directly combines sketching and everyday product design the way industrial design does."
+   },
+   "157951": {
+    "s1": 0,
+    "why": "Mechanical engineering and studio art each fit part of Maya\u2019s interests, but neither is industrial design, and the $23,322 out-of-state estimate exceeds her $22,000 cap."
+   },
+   "169248": {
+    "s1": 2,
+    "why": "Central Michigan\u2019s product design engineering technology program connects her sketching and hands-on problem solving to designing everyday products, and the campus fits her medium-size preference."
+   },
+   "169716": {
+    "s1": 1,
+    "why": "Mechanical engineering fits her interest in how bikes work, but it is an adjacent path rather than a direct route to sketching and designing everyday products."
+   },
+   "172699": {
+    "s1": 2,
+    "why": "Western Michigan\u2019s product design BFA connects Maya\u2019s sketching and mechanical skills to designing everyday objects, and its mid-sized campus fits her preference."
+   },
+   "201654": {
+    "s1": 2,
+    "why": "Cedarville\u2019s industrial and innovative design program would let Maya turn her sketches into prototypes for everyday products, and its net price is below her cap."
+   },
+   "212656": {
+    "s1": 1,
+    "why": "Engineering and applied arts connect to her interests in mechanics and sketching, but neither listed program clearly focuses on product design, and Geneva is smaller than she prefers."
+   },
+   "217013": {
+    "s1": 0,
+    "why": "Wilson\u2019s visual design focus fits her drawing interest but not her goal of designing physical products, and its 865-student campus is much smaller than she wants."
+   },
+   "237899": {
+    "s1": 1,
+    "why": "General engineering and studio art each fit part of Maya\u2019s interests, but neither is a direct path to industrial design, and the campus is smaller than she prefers."
+   },
+   "490805": {
+    "s1": 1,
+    "why": "The medium-sized campus fits Maya, but mechanical engineering emphasizes how products work rather than the blend of sketching and function she\u2019d find in industrial design."
+   }
+  },
+  "megan-ne": {
+   "153001": {
+    "s1": 2,
+    "why": "Buena Vista fits her preference for a small campus in a town and gives her room to explore teaching, social work, and business before choosing a major."
+   },
+   "153320": {
+    "s1": 0,
+    "why": "Although the small size fits, this suburban Bible college\u2019s ministry focus would limit her ability to explore her varied interests."
+   },
+   "153375": {
+    "s1": 1,
+    "why": "Grand View is small and offers education, social work, and business for Megan to explore, but Des Moines is a city rather than her preferred town."
+   },
+   "154855": {
+    "s1": 2,
+    "why": "The small campus in McPherson fits her town preference, and she can explore teaching, health administration, or business without having to choose a path yet."
+   },
+   "155308": {
+    "s1": 0,
+    "why": "The small enrollment fits, but the city setting misses her town preference and the college\u2019s narrow, faith-centered offerings leave little room to explore."
+   },
+   "155335": {
+    "s1": 1,
+    "why": "Newman\u2019s small campus and options in social work, education, and business suit Megan\u2019s desire to explore, but Wichita is a city rather than her preferred town."
+   },
+   "176789": {
+    "s1": 0,
+    "why": "Calvary is small, but its Bible-centered curriculum narrows Megan\u2019s room to explore, and its Kansas City setting conflicts with her wish for a town."
+   },
+   "178624": {
+    "s1": 2,
+    "why": "The small campus in Maryville matches her town preference and lets her explore both people-focused fields like family studies and organizational interests through business."
+   },
+   "179955": {
+    "s1": 1,
+    "why": "Jewell is small and lets Megan explore teaching, health administration, and business, but its suburban setting differs from the town she wants."
+   },
+   "181394": {
+    "s1": 0,
+    "why": "She could explore teaching, social work, and business, but a city campus with over 11,000 undergraduates is a clear mismatch for her small-school, town preference."
+   },
+   "219198": {
+    "s1": 2,
+    "why": "Mount Marty matches her small-town campus preference and lets her explore both education, which connects to babysitting, and business, which draws on her organizing skills."
+   },
+   "219277": {
+    "s1": 1,
+    "why": "The small college gives her affordable ways to explore teaching, social work, and business, though its rural setting differs from her preference for a town."
+   }
+  },
+  "priya-nj": {
+   "119605": {
+    "s1": 0,
+    "why": "National University offers CS, but it lacks the prestige and AI research depth Priya seeks."
+   },
+   "120883": {
+    "s1": 1,
+    "why": "Pacific offers a direct CS path with strong graduate earnings, but it lacks the top-tier AI research reputation Priya wants."
+   },
+   "123554": {
+    "s1": 0,
+    "why": "Saint Mary\u2019s offers computer science, but it lacks the national CS prestige and depth of AI research Priya is seeking."
+   },
+   "129941": {
+    "s1": 0,
+    "why": "New Haven offers computer science, but its regional profile falls well short of Priya\u2019s stated priority of top-tier prestige."
+   },
+   "161004": {
+    "s1": 2,
+    "why": "Bowdoin\u2019s prestige, undergraduate CS research opportunities, and strong CS graduate earnings align with her AI interests and emphasis on outcomes."
+   },
+   "209825": {
+    "s1": 1,
+    "why": "Portland offers a direct CS path with strong graduate earnings, but its regional reputation falls short of Priya\u2019s top-tier prestige goal."
+   },
+   "211291": {
+    "s1": 1,
+    "why": "Bucknell offers a direct CS path with strong graduate earnings, but it falls short of the top-tier AI research reputation Priya wants."
+   },
+   "212656": {
+    "s1": 0,
+    "why": "Geneva offers computer science, but it lacks the national prestige and depth in AI research Priya wants."
+   },
+   "213774": {
+    "s1": 0,
+    "why": "Manor\u2019s general computing program offers neither the prestige Priya prioritizes nor a strong pathway into AI research."
+   },
+   "216339": {
+    "s1": 1,
+    "why": "Temple\u2019s CS program supports her AI research goals and offers strong earnings outcomes, but it lacks the elite prestige she prioritizes."
+   },
+   "230816": {
+    "s1": 0,
+    "why": "Bennington offers computer science, but it lacks the CS prestige and depth of AI research Priya is seeking."
+   },
+   "436818": {
+    "s1": 0,
+    "why": "The CS major fits, but UConn\u2019s Waterbury branch falls well short of the top-tier CS reputation Priya prioritizes."
+   }
+  }
+ }
+}

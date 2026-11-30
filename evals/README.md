@@ -9,6 +9,9 @@ SPEC §10. Everything runs from `backend/` with `uv run`, or through `make`.
 | `CONFIRM=1 make eval-live` | All personas against real Claude, Ollama student by default, recorded to `evals/recordings` (replayable). Prints a cost estimate first; budget guard `EVAL_MAX_COST` (default $8). Uses the dev DB (`--allow-dev-db`). Writes `docs/results.md`. | ~$7.5 |
 | `make pool RUNS=<run_id>` | Candidate pools for labeling (`evals/labels/pools/`). Needs `evals/labels/major_sets.yaml` (criteria pass 1). | $0 |
 | `make label` | Terminal labeling tool -> `evals/labels/labels.yaml`. | $0 |
+| `make agree-human RATER=<name>` | Blind second-rater pass over the fixed 122-school sample (`evals/labels/agreement/CHEATSHEET.md`). | $0 |
+| `make agree-judge RATER=<name> MODEL=<model> [BASE_URL=… KEY_ENV=…]` | Same sample scored by another model through any OpenAI-compatible API (Ollama by default). The endpoint URL is saved in the committed rater file, so don't put a token in it; keys go in `KEY_ENV`. | $0 local, API cost otherwise |
+| `make agree-report` | Pairwise agreement (exact, acceptable, Cohen's kappa) vs the Opus labeler -> `docs/label_agreement.md`. | $0 |
 | `uv run python ../evals/report.py --run <id>` | Aggregates a run into `docs/results.md`. | $0 |
 
 Modules: `simulator.py` (student: ollama / claude / scripted + leak guard), `run.py`
