@@ -24,7 +24,10 @@ as ``<kind>-<hash>.json``. The hash is a SHA-256 over the canonical JSON of
 
 Usage (input, output, cache read, cache creation) and cost are recorded into the
 :class:`~app.core.logging.Stage` passed in (or the one bound with :func:`use_stage`).
-The stable system prompt is sent as a cached block (``cache_control: ephemeral``).
+The stable system prompt is sent as a cached block (``cache_control: ephemeral``), and
+``stream_text(cache_history=True)`` adds a second breakpoint on the newest user message
+so the conversation history is cached too (:func:`with_history_breakpoint`). Both markers
+are added at send time and are not part of the cassette key.
 """
 
 from __future__ import annotations
@@ -298,6 +301,35 @@ def _first_text(msg: Any) -> str:
     return next((b.text for b in msg.content if getattr(b, "type", None) == "text"), "")
 
 
+# ---------------------------------------------------------------------- caching
+
+
+def with_history_breakpoint(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Copy of ``messages`` with a cache breakpoint on the newest user message.
+
+    Reply requests end with a per-turn counselor note (changes every turn), so the
+    breakpoint goes on the user message before it: the next turn's request repeats
+    that prefix and reads system prompt + history from cache. That only holds while
+    the history window isn't sliding: once early turns drop off, the prefix changes
+    every turn and the marker just pays the cache-write premium (the caller decides;
+    see ``CounselorOrchestrator``). Measured in docs/voice_latency.md on turns inside
+    the window: uncached input 1,065 -> 385 tokens, -21% cost per turn, no speed
+    change. The input list is not modified.
+    """
+    msgs = [dict(m) for m in messages]
+    for i in range(len(msgs) - 1, -1, -1):
+        if msgs[i]["role"] != "user":
+            continue
+        content = msgs[i]["content"]
+        mark = {"cache_control": {"type": "ephemeral"}}
+        if isinstance(content, str):
+            msgs[i]["content"] = [{"type": "text", "text": content, **mark}]
+        elif content:  # list of blocks: mark the last one
+            msgs[i]["content"] = [*content[:-1], {**content[-1], **mark}]
+        break
+    return msgs
+
+
 # ---------------------------------------------------------------------- client
 
 
@@ -346,6 +378,7 @@ class LLMClient:
         effort: Effort,
         max_tokens: int,
         stage: Stage | None = None,
+        cache_history: bool = False,
     ) -> TextStream:
         request = {
             "model": model,
@@ -380,7 +413,7 @@ class LLMClient:
                     model=model,
                     max_tokens=max_tokens,
                     system=self.system_blocks(system),
-                    messages=messages,
+                    messages=with_history_breakpoint(messages) if cache_history else messages,
                     output_config={"effort": effort},
                 ) as s:
                     async for text in s.text_stream:
