@@ -16,7 +16,7 @@ From [`docs/results.md`](docs/results.md): a live run of 36 simulated students, 
 | Recommended schools not in the retrieved set | 0 / 353 (enforced by the output schema) |
 | Sessions reaching recommendations | 36 / 36 |
 | Profile extraction precision / recall (all fields) | 0.88 / 0.73 |
-| **Retrieval recall@10**, hybrid + rerank (gold profile / end-to-end) | **0.60 / 0.62** (was 0.31 / 0.35 before the retriever fix) |
+| **Retrieval recall@10**, hybrid + rerank (gold profile / end-to-end) | **0.60 / 0.61** (was 0.31 / 0.35 before the retriever fix) |
 | Turns per session (mean) | 10.3 |
 | Cost per session (mean) | $0.21 (Sonnet turns + one Opus recommendation) |
 | Reply time to first token, p50 / p95 | 1.9 s / 3.4 s |
@@ -34,9 +34,9 @@ Groundedness, recommendation, cost, turn and latency rows come from the live run
 |---|---|---|---|
 | SQL filters only | 0.18 | 0.29 | 0.16 |
 | + vector search (interests → majors) | 0.44 | 0.59 | 0.44 |
-| + transparent rerank | **0.60** | **0.62** | **0.56** |
+| + transparent rerank | **0.60** | **0.61** | **0.56** |
 
-With the full pipeline, end-to-end recall (0.62) matches recall on the hidden gold profiles (0.60), so on this benchmark extraction loses little and retrieval is the bigger lever. In the weaker modes end-to-end even scores above gold; with 12 labeled students, treat gaps of this size as noise.
+With the full pipeline, end-to-end recall (0.61) matches recall on the hidden gold profiles (0.60), so on this benchmark extraction loses little and retrieval is the bigger lever. In the weaker modes end-to-end even scores above gold; with 12 labeled students, treat gaps of this size as noise.
 
 **Read these numbers with the caveats.** The students are invented and played by a local model (Qwen 2.5 7B, a different family from the counselor). The relevance labels were judged by Claude Opus under a frozen rubric, not by a human. The judge saw a shuffled, source-blind pool and left a one-line rationale per school (except the final top-up, which was all system picks, so the labeler could tell their source), but it is the same model family as the recommender. Between a third and a half of the recall gain (about 36–43% on gold profiles, 45–52% end-to-end, depending on how the two rules' overlap is counted) comes from two product rules that mirror the labeling rubric: a default budget per income bracket, and a cap on far reaches. The location-honesty fixes, which the rubric does not mirror, are the largest single step. Full caveats are in [`docs/results.md`](docs/results.md) and [`evals/labels/criteria.md`](evals/labels/criteria.md).
 
@@ -49,6 +49,16 @@ With the full pipeline, end-to-end recall (0.62) matches recall on the hidden go
 | Project owner (human, not a counselor) | 52% | 0.01 |
 
 Models from different families agree fairly, and the strongest pair agrees most. On the one student where they split (fashion interest, marketing-only schools), GPT and the human both disagree with Opus. The human is furthest from all three models, mainly because the models use knowledge about individual schools that isn't on the student card. The hard criteria come from data and are unaffected. But the soft-fit part of the labels, and so recall@10, measure agreement with one careful judge's view of fit, not an objective truth. The next step is a working counselor scoring a sample with the same tool.
+
+## What broke
+
+From [`docs/failure_analysis.md`](docs/failure_analysis.md), the worst cases and their causes:
+
+- **"Like 2,000 miles away" was read as a maximum distance.** For a student who wanted to *leave* Vermont, that cap became the hard rule and his West Coast and mountain regions dropped to a soft preference. 8 of his 10 schools ended up in the East or Midwest, and recall fell from 0.50 on his true profile to 0.12. The profile has no "at least this far" field yet.
+- **Major codes are coarser than students' goals.** Industrial design and film production sit inside broad 4-digit codes alongside graphic design and film studies, so the retriever can't tell them apart. The data fix is IPEDS 6-digit completions.
+- **Honest "too few" answers cost recall.** An impossible budget returns 4 schools, all acceptable, and still scores 0.40. The metric penalizes that; the product rule stays.
+- **The benchmark can't compare rerank weights.** On the full database, large weight changes (stress tests) moved recall by under 0.04 but pulled 4–18 never-judged schools into the top 10s, and those count as misses. Comparing weights needs a top-up labeling pass first; the CI gate doesn't detect weight changes either.
+- **Conversation:** the planner skipped the interests question for a student who had already named a major. Half the budget "errors" were the simulated student inventing numbers. All 5 numbers the recommender got wrong were caught by the checker and kept off the results page.
 
 ## How it works
 
@@ -94,6 +104,7 @@ Design detail lives in [`docs/SPEC.md`](docs/SPEC.md): decisions log, contracts,
 - **36 personas** ([`evals/personas/`](evals/personas)) with hidden profiles. They span articulate and vague students, low and high income, rural and urban, and edge cases such as impossible budgets, no test scores and undecided majors. Each is played by a local Qwen simulator with a leak guard that flags out-of-character slips and unprompted reveals.
 - **Record and replay.** Every Claude call can be recorded to a cassette keyed by request hash. CI replays them at $0, and `make eval-replay` reproduces a 3-persona run offline.
 - **Labeled retrieval benchmark.** The procedure is TREC-style pooling (the standard information-retrieval method: judge the union of every system's top results rather than the whole catalogue). Every retrieval mode's top 10 is pooled, on both gold and extracted profiles, together with a stratified sample. Hard criteria (H1–H4) are applied from the data. A soft fit score (S1) is judged blind with a frozen rubric. recall@10, nDCG@10 and judged-precision@10 are reported with the unjudged count.
+- **Recall gate in CI.** `make recall-gate` re-runs retrieval for the 12 labeled students on a committed slice of the database (537 schools, recorded query vectors, no model or key). It fails the build if recall@10 drops more than 0.02 below the recorded baseline. Breaking the interests-to-majors step drops recall to 0.34 and fails it. The slice is a proxy: it reproduces full-database recall to within 0.01 on average, and 182 of its 198 top-10 picks match the full database's; the rest differ because some scores are computed relative to the schools available. It can't see schools outside the judged set, rerank-weight changes, or problems in the full dataset.
 - **What the benchmark found.** The first labeled run showed that the retriever's top 10 often broke what students had said: it silently widened distance limits, applied no budget at all when the student didn't name one, and let long-shot schools crowd the list. Fixing those behaviours, then re-scoring against the same labels, took recall@10 from 0.31 to 0.60.
 
 ## Run it locally
@@ -114,9 +125,10 @@ Full dataset (2,343 bachelor's-granting schools, 67k programs): download the Col
 
 | Command | What it does |
 |---|---|
-| `make test` | 598 backend tests against a dedicated `*_test` database |
+| `make test` | 656 backend tests against a dedicated `*_test` database |
 | `make agree-human RATER=<name>` / `make agree-report` | blind second-rater pass on the label sample, and the agreement table |
 | `make lint` | ruff, ruff format, mypy |
+| `make recall-gate` | retrieval recall@10 on the committed bench slice vs `evals/bench/baseline.json` ($0, runs in CI) |
 | `make eval-replay` | 3-persona eval from committed cassettes ($0, no key) |
 | `CONFIRM=1 make eval-live EVAL_MAX_COST=15` | all 36 personas live, with a hard budget guard; writes `docs/results.md` (needs the full dataset) |
 | `make pool RUNS=<run>` / `make label` | labeling workflow |

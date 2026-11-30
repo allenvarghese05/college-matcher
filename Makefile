@@ -1,6 +1,6 @@
 .PHONY: voice-probe setup db-up db-down dev-api test lint fmt migrate data data-sample data-cip-download eval dev-web \
 	eval-db eval-replay eval-record-smoke eval-live pool label \
-	agree-human agree-judge agree-report
+	agree-human agree-judge agree-report recall-gate recall-gate-export
 
 BACKEND := backend
 
@@ -122,6 +122,17 @@ pool:
 
 label:
 	cd $(BACKEND) && uv run python ../evals/labels/label.py $(ARGS)
+
+# Recall regression gate (evals/recall_gate.py): retrieval for the 12 labeled students on a
+# committed slice (evals/bench/), fails if recall@10 drops > 0.02 below baseline.json. $0, no key.
+#   make recall-gate [ARGS=--update-baseline]      any *_test DB (truncated + reloaded)
+#   make recall-gate-export RUN=live-full-1         rebuild the slice from the full DB
+RECALL_GATE_DATABASE_URL ?= postgresql+asyncpg://matcher:matcher@localhost:$(DB_PORT)/matcher_bench_test
+recall-gate:
+	cd $(BACKEND) && DATABASE_URL=$(RECALL_GATE_DATABASE_URL) uv run python ../evals/recall_gate.py check $(ARGS)
+
+recall-gate-export:
+	cd $(BACKEND) && uv run python ../evals/recall_gate.py export --from-run ../evals/results/$(RUN)
 
 # Second raters for the labels (evals/labels/agreement.py, CHEATSHEET.md).
 #   make agree-human RATER=allen

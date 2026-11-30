@@ -96,6 +96,39 @@ jobs:
           path: evals/results/replay-smoke/
           if-no-files-found: ignore
 
+  recall-gate:
+    # Retrieval recall@10 for the 12 labeled students on the committed slice (evals/bench/),
+    # recorded query vectors, no model or key. Fails on a drop > 0.02 below baseline.json.
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: matcher
+          POSTGRES_PASSWORD: matcher
+          POSTGRES_DB: matcher_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U matcher -d matcher_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        working-directory: backend
+        run: uv sync --locked
+      - name: Recall gate
+        run: make recall-gate DB_PORT=5432
+
   compose:
     runs-on: ubuntu-latest
     steps:

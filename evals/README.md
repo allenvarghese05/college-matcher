@@ -9,6 +9,8 @@ SPEC §10. Everything runs from `backend/` with `uv run`, or through `make`.
 | `CONFIRM=1 make eval-live` | All personas against real Claude, Ollama student by default, recorded to `evals/recordings` (replayable). Prints a cost estimate first; budget guard `EVAL_MAX_COST` (default $8). Uses the dev DB (`--allow-dev-db`). Writes `docs/results.md`. | ~$7.5 |
 | `make pool RUNS=<run_id>` | Candidate pools for labeling (`evals/labels/pools/`). Needs `evals/labels/major_sets.yaml` (criteria pass 1). | $0 |
 | `make label` | Terminal labeling tool -> `evals/labels/labels.yaml`. | $0 |
+| `make recall-gate` | Recall regression gate: retrieval for the 12 labeled students on the committed slice in `evals/bench/` (recorded query vectors), fails on a drop > 0.02 below `baseline.json`. Runs in CI. `ARGS=--update-baseline` after an intended change. | $0 |
+| `make recall-gate-export RUN=<run_id>` | Rebuild `evals/bench/` from the full database (needs the embedding model); do this when labels or the Stage A query text change. | $0 |
 | `make agree-human RATER=<name>` | Blind second-rater pass over the fixed 122-school sample (`evals/labels/agreement/CHEATSHEET.md`). | $0 |
 | `make agree-judge RATER=<name> MODEL=<model> [BASE_URL=… KEY_ENV=…]` | Same sample scored by another model through any OpenAI-compatible API (Ollama by default). The endpoint URL is saved in the committed rater file, so don't put a token in it; keys go in `KEY_ENV`. | $0 local, API cost otherwise |
 | `make agree-report` | Pairwise agreement (exact, acceptable, Cohen's kappa) vs the Opus labeler -> `docs/label_agreement.md`. | $0 |
