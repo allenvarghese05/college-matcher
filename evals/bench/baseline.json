@@ -1,0 +1,59 @@
+{
+ "k": 10,
+ "mode": "hybrid_rerank",
+ "per_persona": {
+  "aaliyah-ga": {
+   "e2e": 1.0,
+   "gold": 1.0
+  },
+  "bella-la": {
+   "e2e": 0.4,
+   "gold": 0.4
+  },
+  "destiny-ms": {
+   "e2e": 0.6,
+   "gold": 0.6
+  },
+  "ethan-vt": {
+   "e2e": 0.125,
+   "gold": 0.5
+  },
+  "hannah-mt": {
+   "e2e": 0.75,
+   "gold": 0.5
+  },
+  "jose-nm": {
+   "e2e": 0.75,
+   "gold": 1.0
+  },
+  "kenji-hi": {
+   "e2e": 0.8,
+   "gold": 0.4
+  },
+  "luis-il": {
+   "e2e": 0.5,
+   "gold": 0.5
+  },
+  "marcus-al": {
+   "e2e": 1.0,
+   "gold": 1.0
+  },
+  "maya-oh": {
+   "e2e": 0.25,
+   "gold": 0.25
+  },
+  "megan-ne": {
+   "e2e": 0.6,
+   "gold": 0.6
+  },
+  "priya-nj": {
+   "e2e": 0.5,
+   "gold": 0.5
+  }
+ },
+ "recall": {
+  "e2e": 0.6063,
+  "gold": 0.6042
+ },
+ "recorded_at": "2026-11-29"
+}

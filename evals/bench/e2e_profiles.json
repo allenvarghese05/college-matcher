@@ -1,0 +1,2803 @@
+{
+ "aaliyah-ga": {
+  "act": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "activities": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I volunteer at the community health clinic for two years and I'm the chapter vice president of HOSA for two years. I also babysit my siblings for four years.",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": [
+    {
+     "hours_per_week": null,
+     "name": "volunteering at community health clinic",
+     "role": "volunteer",
+     "years": 2.0
+    },
+    {
+     "hours_per_week": null,
+     "name": "HOSA",
+     "role": "chapter vice president",
+     "years": 2.0
+    },
+    {
+     "hours_per_week": null,
+     "name": "babysitting siblings",
+     "role": null,
+     "years": 4.0
+    }
+   ]
+  },
+  "budget_cap": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "we can only manage about $5,000 a year",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": 5000
+  },
+  "dream_without_money": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I'd love to be a doctor in my neighborhood, you know, helping people who really need it",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": "be a doctor in my neighborhood helping people who need it"
+  },
+  "favorite_subjects": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I really love AP Biology and chemistry",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "AP biology",
+    "chemistry"
+   ]
+  },
+  "gpa": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "My unweighted GPA is 3.95",
+     "source": "chat",
+     "turn_idx": 16
+    }
+   ],
+   "value": 3.95
+  },
+  "home_state": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I live in Georgia",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "GA"
+  },
+  "home_zip": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "zip code 30310",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "30310"
+  },
+  "income_bracket": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "My family's income is roughly $0-30k a year",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": "0-30k"
+  },
+  "intended_majors": {
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "quote": "I'm really into biomedical science and I want to go to med school",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": [
+    "biomedical science"
+   ]
+  },
+  "interests": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I'm really into biomedical science",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": [
+    "biomedical science"
+   ]
+  },
+  "max_distance_miles": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "I'd go up to about 700 miles from home",
+     "source": "chat",
+     "turn_idx": 10
+    }
+   ],
+   "value": 700
+  },
+  "priorities": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I'm so worried about the cost",
+     "source": "chat",
+     "turn_idx": 0
+    },
+    {
+     "quote": "I'm more worried about the cost and making sure I can afford it",
+     "source": "chat",
+     "turn_idx": 12
+    },
+    {
+     "quote": "it's a big concern for me",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": [
+    "cost"
+   ]
+  },
+  "regions": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "riasec": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "sat": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I scored 1480 on the SAT",
+     "source": "chat",
+     "turn_idx": 16
+    }
+   ],
+   "value": 1480
+  },
+  "setting_pref": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "The size or type of campus doesn't really matter to me",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": "any"
+  },
+  "size_pref": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "The size or type of campus doesn't really matter to me",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": "any"
+  },
+  "strengths": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "I feel good at explaining things to younger kids too, and I never give up",
+     "source": "chat",
+     "turn_idx": 4
+    },
+    {
+     "quote": "I'm really driven",
+     "source": "chat",
+     "turn_idx": 18
+    }
+   ],
+   "value": [
+    "explaining things to younger kids",
+    "perseverance",
+    "driven"
+   ]
+  },
+  "work_values": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "get the support I need",
+     "source": "chat",
+     "turn_idx": 12
+    },
+    {
+     "quote": "I'd like to achieve a lot and get the support I need to succeed",
+     "source": "chat",
+     "turn_idx": 18
+    }
+   ],
+   "value": [
+    "support",
+    "achievement"
+   ]
+  }
+ },
+ "bella-la": {
+  "act": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I scored 20 on the ACT",
+     "source": "chat",
+     "turn_idx": 16
+    }
+   ],
+   "value": 20
+  },
+  "activities": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I work part-time at a boutique and own a thrift resale page",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": [
+    {
+     "hours_per_week": null,
+     "name": "boutique job",
+     "role": "part-time employee",
+     "years": null
+    },
+    {
+     "hours_per_week": null,
+     "name": "thrift resale page",
+     "role": "owner",
+     "years": null
+    },
+    {
+     "hours_per_week": null,
+     "name": "dance team",
+     "role": null,
+     "years": 3.0
+    }
+   ]
+  },
+  "budget_cap": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I can only spend about $2,000 a year on college",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": 2000
+  },
+  "dream_without_money": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I'd totally have my own clothing line or style people for a living",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": "have my own clothing line or style people"
+  },
+  "favorite_subjects": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I love art and family and consumer sciences classes",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "art",
+    "family and consumer sciences"
+   ]
+  },
+  "gpa": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "my unweighted GPA is 3.0",
+     "source": "chat",
+     "turn_idx": 16
+    }
+   ],
+   "value": 3.0
+  },
+  "home_state": {
+   "confidence": 0.97,
+   "evidence": [
+    {
+     "quote": "I live in Louisiana",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "LA"
+  },
+  "home_zip": {
+   "confidence": 0.97,
+   "evidence": [
+    {
+     "quote": "zip code 70506",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "70506"
+  },
+  "income_bracket": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "My family's income is roughly $30-48k a year",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": "30-48k"
+  },
+  "intended_majors": {
+   "confidence": 0.75,
+   "evidence": [
+    {
+     "quote": "I've been thinking about fashion merchandising",
+     "source": "chat",
+     "turn_idx": 0
+    },
+    {
+     "quote": "Maybe designing clothes",
+     "source": "chat",
+     "turn_idx": 18
+    }
+   ],
+   "value": [
+    "fashion merchandising",
+    "fashion design"
+   ]
+  },
+  "interests": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I'm really into fashion and sewing",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": [
+    "fashion",
+    "sewing"
+   ]
+  },
+  "max_distance_miles": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "I'd go up to about 250 miles from home",
+     "source": "chat",
+     "turn_idx": 10
+    }
+   ],
+   "value": 250
+  },
+  "priorities": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "I'm a bit worried about finding somewhere that fits that budget",
+     "source": "chat",
+     "turn_idx": 0
+    },
+    {
+     "quote": "I just want to find the right fit",
+     "source": "chat",
+     "turn_idx": 10
+    },
+    {
+     "quote": "I just want to find a good fit",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": [
+    "cost",
+    "fit"
+   ]
+  },
+  "regions": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "riasec": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "sat": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "setting_pref": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "if it's in a city, suburb, or small town",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": "any"
+  },
+  "size_pref": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I don't really care about the size of the school",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": "any"
+  },
+  "strengths": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I'm really good at sewing and have an eye for color",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "sewing",
+    "eye for color"
+   ]
+  },
+  "work_values": {
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "quote": "It would be really rewarding to see people look and feel their best!",
+     "source": "chat",
+     "turn_idx": 18
+    }
+   ],
+   "value": [
+    "achievement"
+   ]
+  }
+ },
+ "destiny-ms": {
+  "act": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I scored 22 on the ACT",
+     "source": "chat",
+     "turn_idx": 22
+    }
+   ],
+   "value": 22
+  },
+  "activities": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I've been helping care for my grandmother for about three years now",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": [
+    {
+     "hours_per_week": null,
+     "name": "caring for grandmother",
+     "role": "caregiver",
+     "years": 3.0
+    },
+    {
+     "hours_per_week": null,
+     "name": "HOSA club",
+     "role": "member",
+     "years": 2.0
+    }
+   ]
+  },
+  "budget_cap": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "dream_without_money": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I'd happily be a nurse",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": "being a nurse, helping people when they're scared"
+  },
+  "favorite_subjects": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I really like anatomy and biology",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "anatomy",
+    "biology"
+   ]
+  },
+  "gpa": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "My unweighted GPA is 3.5",
+     "source": "chat",
+     "turn_idx": 20
+    }
+   ],
+   "value": 3.5
+  },
+  "home_state": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I live in Mississippi",
+     "source": "chat",
+     "turn_idx": 10
+    }
+   ],
+   "value": "MS"
+  },
+  "home_zip": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "income_bracket": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "My family's income is roughly $0-30k a year",
+     "source": "chat",
+     "turn_idx": 18
+    }
+   ],
+   "value": "0-30k"
+  },
+  "intended_majors": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "nursing is the main thing",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "nursing"
+   ]
+  },
+  "interests": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "I also like gospel choir and cooking for the family",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": [
+    "gospel choir",
+    "cooking for the family"
+   ]
+  },
+  "max_distance_miles": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "up to about 200 miles from home",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": 200
+  },
+  "priorities": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "has good outcomes",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": [
+    "outcomes"
+   ]
+  },
+  "regions": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "riasec": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "sat": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "setting_pref": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I don't really care about the city, town, or rural setting",
+     "source": "chat",
+     "turn_idx": 16
+    }
+   ],
+   "value": "any"
+  },
+  "size_pref": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I don't really care about the size of the school",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": "any"
+  },
+  "strengths": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I'm good at caring for people and staying calm in emergencies",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": [
+    "caring for people",
+    "staying calm in emergencies"
+   ]
+  },
+  "work_values": {
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "quote": "I just want a place that supports me",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": [
+    "support"
+   ]
+  }
+ },
+ "ethan-vt": {
+  "act": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "activities": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "I also really enjoy astronomy club and rock climbing",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    {
+     "hours_per_week": null,
+     "name": "astronomy club",
+     "role": null,
+     "years": null
+    },
+    {
+     "hours_per_week": null,
+     "name": "rock climbing",
+     "role": null,
+     "years": null
+    }
+   ]
+  },
+  "budget_cap": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "I think we can manage about $30,000 a year for college",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": 30000
+  },
+  "dream_without_money": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I'd just be out there all the time, either looking up at the stars or down at the environment",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": "exploring and learning about the stars and the environment, reading and writing about the universe and climate"
+  },
+  "favorite_subjects": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I love physics and English",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "physics",
+    "english"
+   ]
+  },
+  "gpa": {
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "quote": "like a 3.6 GPA in all that?",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": 3.6
+  },
+  "home_state": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "get out of Vermont",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": "VT"
+  },
+  "home_zip": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "income_bracket": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "Our family income is roughly $75-110k a year",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": "75-110k"
+  },
+  "intended_majors": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "majoring in physics or earth science",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": [
+    "physics",
+    "earth science"
+   ]
+  },
+  "interests": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "reading a ton about black holes and climate stuff",
+     "source": "chat",
+     "turn_idx": 0
+    },
+    {
+     "quote": "I've been into sci-fi novels for years",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "black holes",
+    "climate",
+    "sci-fi novels"
+   ]
+  },
+  "max_distance_miles": {
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "quote": "like 2,000 miles away",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": 2000
+  },
+  "priorities": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "feel like I'm part of a community",
+     "source": "chat",
+     "turn_idx": 6
+    },
+    {
+     "quote": "having that access is important to me",
+     "source": "chat",
+     "turn_idx": 8
+    },
+    {
+     "quote": "Location definitely matters the most to me",
+     "source": "chat",
+     "turn_idx": 10
+    },
+    {
+     "quote": "Cost is important, but I'd rather find a place where I can thrive and do what I love",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": [
+    "fit",
+    "location",
+    "cost"
+   ]
+  },
+  "regions": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "literally anywhere but here",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": [
+    "out_of_state",
+    "pacific",
+    "CA"
+   ]
+  },
+  "riasec": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "sat": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "setting_pref": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "I'd rather be somewhere more rural",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "rural"
+  },
+  "size_pref": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "I think I'd prefer a medium-sized school.",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": "medium"
+  },
+  "strengths": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "reading and writing are definitely my strong suits",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "reading",
+    "writing",
+    "asking questions",
+    "thinking through problems",
+    "making connections between topics"
+   ]
+  },
+  "work_values": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "I'd really like to do something that gives me independence and the chance to achieve things",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": [
+    "independence",
+    "achievement"
+   ]
+  }
+ },
+ "hannah-mt": {
+  "act": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "activities": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I'm into 4-H, been in it for six years, showing livestock.",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": [
+    {
+     "hours_per_week": null,
+     "name": "4-H",
+     "role": "showing livestock",
+     "years": 6.0
+    },
+    {
+     "hours_per_week": null,
+     "name": "family ranch",
+     "role": "helper",
+     "years": 5.0
+    },
+    {
+     "hours_per_week": null,
+     "name": "volleyball",
+     "role": "setter",
+     "years": 3.0
+    }
+   ]
+  },
+  "budget_cap": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "my family could pay about $20,000 a year for college",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": 20000
+  },
+  "dream_without_money": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "work with animals outside all day",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": "work with animals outside all day"
+  },
+  "favorite_subjects": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I really love biology and agriculture",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "biology",
+    "agriculture"
+   ]
+  },
+  "gpa": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "My unweighted GPA is like a 3.7",
+     "source": "chat",
+     "turn_idx": 16
+    }
+   ],
+   "value": 3.7
+  },
+  "home_state": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I'm from Montana",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "MT"
+  },
+  "home_zip": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "zip code 59457",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "59457"
+  },
+  "income_bracket": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "My family's income is roughly $48-75k a year",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": "48-75k"
+  },
+  "intended_majors": {
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "quote": "maybe be a vet tech or do something with wildlife",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": [
+    "veterinary technology",
+    "wildlife"
+   ]
+  },
+  "interests": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "work with animals outside all day",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": [
+    "working with animals",
+    "wildlife",
+    "being outdoors"
+   ]
+  },
+  "max_distance_miles": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I'd go up to about 600 miles from home",
+     "source": "chat",
+     "turn_idx": 10
+    }
+   ],
+   "value": 600
+  },
+  "priorities": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "it's all about fit and cost",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": [
+    "fit",
+    "cost"
+   ]
+  },
+  "regions": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "riasec": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "sat": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "setting_pref": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "maybe with some animals or rangeland",
+     "source": "chat",
+     "turn_idx": 0
+    },
+    {
+     "quote": "I'd like a school in a rural setting",
+     "source": "chat",
+     "turn_idx": 10
+    }
+   ],
+   "value": "rural"
+  },
+  "size_pref": {
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "quote": "somewhere small and quiet",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": "small"
+  },
+  "strengths": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "I guess I'm good at hard work and handling animals, staying calm with them",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "hard work",
+    "handling animals",
+    "staying calm with animals"
+   ]
+  },
+  "work_values": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "I'd really like it to be independent and have good working conditions",
+     "source": "chat",
+     "turn_idx": 18
+    }
+   ],
+   "value": [
+    "independence",
+    "working_conditions"
+   ]
+  }
+ },
+ "jose-nm": {
+  "act": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I scored a 19 on the ACT",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": 19
+  },
+  "activities": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I run in cross country, been doing it for three years",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": [
+    {
+     "hours_per_week": null,
+     "name": "cross country",
+     "role": null,
+     "years": 3.0
+    },
+    {
+     "hours_per_week": null,
+     "name": "Scouts",
+     "role": "Eagle Scout",
+     "years": 6.0
+    },
+    {
+     "hours_per_week": null,
+     "name": "tire shop",
+     "role": "part-time job",
+     "years": 1.0
+    }
+   ]
+  },
+  "budget_cap": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "dream_without_money": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I\u2019d be out in the mountains all day, maybe as a ranger or on a hotshot crew",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": "being out in the mountains all day, maybe as a ranger or on a hotshot crew"
+  },
+  "favorite_subjects": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I\u2019m pretty into biology and PE",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "biology",
+    "PE"
+   ]
+  },
+  "gpa": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "my unweighted GPA is around a 3.0",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": 3.0
+  },
+  "home_state": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I live in New Mexico",
+     "source": "chat",
+     "turn_idx": 18
+    }
+   ],
+   "value": "NM"
+  },
+  "home_zip": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "income_bracket": {
+   "confidence": 0.75,
+   "evidence": [
+    {
+     "quote": "My family\u2019s income is probably around $30-48k a year",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": "30-48k"
+  },
+  "intended_majors": {
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "quote": "I\u2019m thinking about forestry or wildland fire science",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": [
+    "forestry",
+    "wildland fire science"
+   ]
+  },
+  "interests": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "Hiking and camping are my thing",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": [
+    "hiking",
+    "camping"
+   ]
+  },
+  "max_distance_miles": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "priorities": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I just want a good fit",
+     "source": "chat",
+     "turn_idx": 8
+    },
+    {
+     "quote": "Cost is probably the biggest thing for me.",
+     "source": "chat",
+     "turn_idx": 10
+    },
+    {
+     "quote": "Job security is important",
+     "source": "chat",
+     "turn_idx": 20
+    }
+   ],
+   "value": [
+    "fit",
+    "cost",
+    "location",
+    "outcomes"
+   ]
+  },
+  "regions": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "open to anywhere in the West",
+     "source": "chat",
+     "turn_idx": 0
+    },
+    {
+     "quote": "I\u2019m okay with being in the West anywhere",
+     "source": "chat",
+     "turn_idx": 10
+    }
+   ],
+   "value": [
+    "west"
+   ]
+  },
+  "riasec": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "sat": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "setting_pref": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I\u2019m all about being in a rural area",
+     "source": "chat",
+     "turn_idx": 16
+    }
+   ],
+   "value": "rural"
+  },
+  "size_pref": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "Size doesn't really matter to me",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "any"
+  },
+  "strengths": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I\u2019m good at endurance stuff and staying calm",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "endurance",
+    "staying calm"
+   ]
+  },
+  "work_values": {
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "quote": "being able to work outdoors and stay close to nature",
+     "source": "chat",
+     "turn_idx": 20
+    }
+   ],
+   "value": [
+    "working_conditions"
+   ]
+  }
+ },
+ "kenji-hi": {
+  "act": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "activities": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I run a YouTube channel for 3 years, direct the school news broadcast for 2 years, and work part-time at a surf shop.",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": [
+    {
+     "hours_per_week": null,
+     "name": "YouTube channel",
+     "role": "runs it",
+     "years": 3.0
+    },
+    {
+     "hours_per_week": null,
+     "name": "school news broadcast",
+     "role": "director",
+     "years": 2.0
+    },
+    {
+     "hours_per_week": null,
+     "name": "surf shop",
+     "role": "part-time worker",
+     "years": null
+    },
+    {
+     "hours_per_week": null,
+     "name": "surf and skate videos",
+     "role": null,
+     "years": null
+    }
+   ]
+  },
+  "budget_cap": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "dream_without_money": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "Direct films or be a cinematographer on big productions",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": "direct films or be a cinematographer on big productions"
+  },
+  "favorite_subjects": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "Media arts and English are my faves",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "media arts",
+    "English"
+   ]
+  },
+  "gpa": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "My unweighted GPA is 3.6",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": 3.6
+  },
+  "home_state": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I live in Hawaii",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "HI"
+  },
+  "home_zip": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "zip code 96720",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "96720"
+  },
+  "income_bracket": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "around $48-75k a year",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": "48-75k"
+  },
+  "intended_majors": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "want to go to film school",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": [
+    "film"
+   ]
+  },
+  "interests": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I'm super into filmmaking",
+     "source": "chat",
+     "turn_idx": 0
+    },
+    {
+     "quote": "I also make a lot of surf and skate videos on the side.",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": [
+    "filmmaking",
+    "surf videos",
+    "skate videos"
+   ]
+  },
+  "max_distance_miles": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "priorities": {
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "quote": "I need to be where the industry is",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": [
+    "outcomes"
+   ]
+  },
+  "regions": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "New York or LA",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": [
+    "NY",
+    "CA"
+   ]
+  },
+  "riasec": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "sat": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I scored 1280 on the SAT",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": 1280
+  },
+  "setting_pref": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I want it to be in a city setting though, like a big city",
+     "source": "chat",
+     "turn_idx": 10
+    }
+   ],
+   "value": "city"
+  },
+  "size_pref": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I don't care about the size of the school",
+     "source": "chat",
+     "turn_idx": 10
+    }
+   ],
+   "value": "any"
+  },
+  "strengths": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I\u2019m really good at editing and visual storytelling, and I\u2019m also great at getting people to be in my videos",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "editing",
+    "visual storytelling",
+    "getting people to be in my videos"
+   ]
+  },
+  "work_values": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "It's all about the creative work and getting recognized for it",
+     "source": "chat",
+     "turn_idx": 2
+    },
+    {
+     "quote": "Getting recognized for my work is what matters most",
+     "source": "chat",
+     "turn_idx": 16
+    }
+   ],
+   "value": [
+    "achievement",
+    "recognition"
+   ]
+  }
+ },
+ "luis-il": {
+  "act": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "activities": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "I work nights at a warehouse",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": [
+    {
+     "hours_per_week": null,
+     "name": "warehouse job",
+     "role": null,
+     "years": null
+    }
+   ]
+  },
+  "budget_cap": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "dream_without_money": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "me encantar\u00eda manejar todo un operativo grande, como el tipo que hace que la warehouse funcione bien",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": "manage a large operation, making a warehouse run well"
+  },
+  "favorite_subjects": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "M\u00e1s las matem\u00e1ticas y el negocio",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "math",
+    "business"
+   ]
+  },
+  "gpa": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "home_state": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "Vivo en Illinois",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": "IL"
+  },
+  "home_zip": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "income_bracket": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "alrededor de $30,000 a $48,000 al a\u00f1o",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": "30-48k"
+  },
+  "intended_majors": {
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "quote": "I'm thinking about supply chain stuff",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": [
+    "supply chain"
+   ]
+  },
+  "interests": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "max_distance_miles": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "a unos 100 millas",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": 100
+  },
+  "priorities": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "el costo es lo m\u00e1s importante",
+     "source": "chat",
+     "turn_idx": 10
+    }
+   ],
+   "value": [
+    "cost"
+   ]
+  },
+  "regions": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "riasec": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "sat": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I scored 1180 on my SATs",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": 1180
+  },
+  "setting_pref": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "Prefiero una ciudad grande",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "city"
+  },
+  "size_pref": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "strengths": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "Me gusta resolver problemas r\u00e1pido y mantener todo organizado",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "solving problems quickly",
+    "staying organized"
+   ]
+  },
+  "work_values": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  }
+ },
+ "marcus-al": {
+  "act": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "activities": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "Uncle's framing crew for 2 years. Basketball for 3 years.",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": [
+    {
+     "hours_per_week": null,
+     "name": "framing crew",
+     "role": null,
+     "years": 2.0
+    },
+    {
+     "hours_per_week": null,
+     "name": "basketball",
+     "role": null,
+     "years": 3.0
+    }
+   ]
+  },
+  "budget_cap": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "dream_without_money": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "Build houses.",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": "build houses"
+  },
+  "favorite_subjects": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "Math, shop",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": [
+    "math",
+    "shop"
+   ]
+  },
+  "gpa": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "home_state": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "Alabama",
+     "source": "chat",
+     "turn_idx": 10
+    }
+   ],
+   "value": "AL"
+  },
+  "home_zip": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "income_bracket": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "Under $30k",
+     "source": "chat",
+     "turn_idx": 20
+    }
+   ],
+   "value": "0-30k"
+  },
+  "intended_majors": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "interests": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "Working with my hands. Measuring, building stuff.",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "working with my hands",
+    "measuring",
+    "building"
+   ]
+  },
+  "max_distance_miles": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "Up to about 150 miles from home",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": 150
+  },
+  "priorities": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "Cost.",
+     "source": "chat",
+     "turn_idx": 18
+    }
+   ],
+   "value": [
+    "cost"
+   ]
+  },
+  "regions": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "riasec": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "sat": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "setting_pref": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "Doesn't matter.",
+     "source": "chat",
+     "turn_idx": 16
+    }
+   ],
+   "value": "any"
+  },
+  "size_pref": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "Size doesn't matter",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": "any"
+  },
+  "strengths": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "Good at building, measuring, working hard",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": [
+    "building",
+    "measuring",
+    "working hard"
+   ]
+  },
+  "work_values": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  }
+ },
+ "maya-oh": {
+  "act": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "activities": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "i'm in the robotics club and i work part-time at a bike shop fixing bikes",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": [
+    {
+     "hours_per_week": null,
+     "name": "robotics club",
+     "role": null,
+     "years": null
+    },
+    {
+     "hours_per_week": null,
+     "name": "bike shop part-time job fixing bikes",
+     "role": null,
+     "years": 1.0
+    }
+   ]
+  },
+  "budget_cap": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "we could pay about $22k a year",
+     "source": "chat",
+     "turn_idx": 18
+    }
+   ],
+   "value": 22000
+  },
+  "dream_without_money": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "design things people use every day",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": "design things people use every day"
+  },
+  "favorite_subjects": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "i really like art and physics",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "art",
+    "physics"
+   ]
+  },
+  "gpa": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "my unweighted gpa is 3.6",
+     "source": "chat",
+     "turn_idx": 20
+    }
+   ],
+   "value": 3.6
+  },
+  "home_state": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "i live in ohio",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "OH"
+  },
+  "home_zip": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "zip code 43214",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "43214"
+  },
+  "income_bracket": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "my family's income is maybe fifty thousand? so around $48-75k",
+     "source": "chat",
+     "turn_idx": 18
+    }
+   ],
+   "value": "48-75k"
+  },
+  "intended_majors": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "interests": {
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "quote": "i know i want to design things",
+     "source": "chat",
+     "turn_idx": 0
+    },
+    {
+     "quote": "like drawing and stuff",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": [
+    "design",
+    "art",
+    "drawing"
+   ]
+  },
+  "max_distance_miles": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "i'd go up to about 300 miles from home",
+     "source": "chat",
+     "turn_idx": 10
+    }
+   ],
+   "value": 300
+  },
+  "priorities": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "cost and outcomes matter the most to me",
+     "source": "chat",
+     "turn_idx": 16
+    }
+   ],
+   "value": [
+    "cost",
+    "outcomes"
+   ]
+  },
+  "regions": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "riasec": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "sat": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "1310 on the sat",
+     "source": "chat",
+     "turn_idx": 20
+    }
+   ],
+   "value": 1310
+  },
+  "setting_pref": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "city, town or rural doesn't really matter to me",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": "any"
+  },
+  "size_pref": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "medium-sized school",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": "medium"
+  },
+  "strengths": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "i'm good at drawing and figuring out how stuff works",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "drawing",
+    "figuring out how stuff works",
+    "patience with fiddly things"
+   ]
+  },
+  "work_values": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "gives me independence and the chance to achieve things",
+     "source": "chat",
+     "turn_idx": 22
+    }
+   ],
+   "value": [
+    "independence",
+    "achievement"
+   ]
+  }
+ },
+ "megan-ne": {
+  "act": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "activities": {
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "quote": "Babysitting is something I've done for a few years too.",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    {
+     "hours_per_week": null,
+     "name": "babysitting",
+     "role": null,
+     "years": 3.0
+    }
+   ]
+  },
+  "budget_cap": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "dream_without_money": {
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "quote": "Maybe something where I help people but also it's organized?",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": "helping people in an organized way"
+  },
+  "favorite_subjects": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I really like math and English",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": [
+    "math",
+    "English"
+   ]
+  },
+  "gpa": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "home_state": {
+   "confidence": 0.97,
+   "evidence": [
+    {
+     "quote": "I live in Nebraska",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "NE"
+  },
+  "home_zip": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "income_bracket": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "My family's income is roughly $48-75k a year.",
+     "source": "chat",
+     "turn_idx": 18
+    }
+   ],
+   "value": "48-75k"
+  },
+  "intended_majors": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "interests": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I like baking and volleyball.",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "baking",
+    "volleyball",
+    "keeping the yearbook organized",
+    "true crime podcasts"
+   ]
+  },
+  "max_distance_miles": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "up to about 250 miles from home",
+     "source": "chat",
+     "turn_idx": 10
+    }
+   ],
+   "value": 250
+  },
+  "priorities": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I like the idea of knowing a lot of people and feeling more connected",
+     "source": "chat",
+     "turn_idx": 12
+    },
+    {
+     "quote": "Cost matters most to me",
+     "source": "chat",
+     "turn_idx": 16
+    }
+   ],
+   "value": [
+    "fit",
+    "cost"
+   ]
+  },
+  "regions": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "riasec": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "sat": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "setting_pref": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I'd like a school in a town setting",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": "town"
+  },
+  "size_pref": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I'd prefer a small school",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": "small"
+  },
+  "strengths": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "I think I'm good at organizing and being dependable",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": [
+    "organizing",
+    "being dependable"
+   ]
+  },
+  "work_values": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  }
+ },
+ "priya-nj": {
+  "act": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "activities": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I\u2019m in the hackathon club as president for two years",
+     "source": "chat",
+     "turn_idx": 6
+    }
+   ],
+   "value": [
+    {
+     "hours_per_week": null,
+     "name": "hackathon club",
+     "role": "president",
+     "years": 2.0
+    },
+    {
+     "hours_per_week": null,
+     "name": "USACO",
+     "role": "Gold division",
+     "years": 3.0
+    },
+    {
+     "hours_per_week": null,
+     "name": "Kumon tutoring",
+     "role": "tutor",
+     "years": null
+    },
+    {
+     "hours_per_week": null,
+     "name": "building apps",
+     "role": null,
+     "years": null
+    }
+   ]
+  },
+  "budget_cap": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "dream_without_money": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "research how AI can truly understand things or start a tech company",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": "research how AI can truly understand things or start a tech company"
+  },
+  "favorite_subjects": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "I really dig into AP Computer Science and multivariable calculus",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "AP computer science",
+    "multivariable calculus"
+   ]
+  },
+  "gpa": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "my unweighted GPA is 3.97",
+     "source": "chat",
+     "turn_idx": 18
+    }
+   ],
+   "value": 3.97
+  },
+  "home_state": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I live in New Jersey",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "NJ"
+  },
+  "home_zip": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "zip code 08820",
+     "source": "chat",
+     "turn_idx": 8
+    }
+   ],
+   "value": "08820"
+  },
+  "income_bracket": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "My family's income is roughly $110k+",
+     "source": "chat",
+     "turn_idx": 16
+    }
+   ],
+   "value": "110k+"
+  },
+  "intended_majors": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "getting into a top computer science program",
+     "source": "chat",
+     "turn_idx": 0
+    }
+   ],
+   "value": [
+    "computer science"
+   ]
+  },
+  "interests": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "research how AI can truly understand things or start a tech company",
+     "source": "chat",
+     "turn_idx": 2
+    },
+    {
+     "quote": "I'm interested in research opportunities with professors and access to startup resources",
+     "source": "chat",
+     "turn_idx": 20
+    }
+   ],
+   "value": [
+    "artificial intelligence",
+    "starting a tech company",
+    "research with professors",
+    "startup resources",
+    "tech internships",
+    "tech networking"
+   ]
+  },
+  "max_distance_miles": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "priorities": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "I just want to make sure I\u2019m applying to places where I can really thrive in CS",
+     "source": "chat",
+     "turn_idx": 0
+    },
+    {
+     "quote": "I just want the best CS program and outcomes",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": [
+    "prestige",
+    "fit",
+    "outcomes"
+   ]
+  },
+  "regions": {
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "quote": "I'd prefer it to be in the northeast, California, Oregon, or Washington",
+     "source": "chat",
+     "turn_idx": 10
+    }
+   ],
+   "value": [
+    "northeast",
+    "CA",
+    "OR",
+    "WA"
+   ]
+  },
+  "riasec": {
+   "confidence": 0.0,
+   "evidence": [],
+   "value": null
+  },
+  "sat": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I scored 1550 on the SAT",
+     "source": "chat",
+     "turn_idx": 18
+    }
+   ],
+   "value": 1550
+  },
+  "setting_pref": {
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "quote": "I don't really care about the setting",
+     "source": "chat",
+     "turn_idx": 14
+    }
+   ],
+   "value": "any"
+  },
+  "size_pref": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "The size of the school doesn't really matter to me",
+     "source": "chat",
+     "turn_idx": 12
+    }
+   ],
+   "value": "any"
+  },
+  "strengths": {
+   "confidence": 0.9,
+   "evidence": [
+    {
+     "quote": "super good at coding and staying organized under pressure",
+     "source": "chat",
+     "turn_idx": 4
+    }
+   ],
+   "value": [
+    "coding",
+    "staying organized under pressure"
+   ]
+  },
+  "work_values": {
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "quote": "making meaningful contributions and achieving recognition",
+     "source": "chat",
+     "turn_idx": 2
+    }
+   ],
+   "value": [
+    "achievement",
+    "recognition"
+   ]
+  }
+ }
+}
