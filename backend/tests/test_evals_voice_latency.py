@@ -91,5 +91,39 @@ def test_committed_run_reports() -> None:
         vl.load_calls(run),
         [json.loads(x) for x in (run / "judge.jsonl").read_text().splitlines()],
     )
-    for arm in vl.ARMS:
-        assert f"| {arm} |" in md
+    for arm in json.loads((run / "meta.json").read_text())["arms"]:
+        assert f"| {arm['name']} |" in md
+
+
+def test_arm_voice_prompt_versions() -> None:
+    from app.counselor.orchestrator import reply_system_prompt
+
+    v1, v2 = vl.system_for(vl.ARMS["sonnet-v1"]), vl.system_for(vl.ARMS["sonnet-v2"])
+    assert "about 40 words at most" in v1 and "under 35 words" in v2
+    # voice-latency-1 arms stay pinned to the prompt that run used
+    assert vl.system_for(vl.ARMS["sonnet"]) == v1 and vl.voice_version(vl.ARMS["haiku"]) == 1
+    unpinned = vl.Arm("x", "claude-sonnet-5-5")  # unpinned = exactly what the app sends
+    assert vl.system_for(unpinned) == reply_system_prompt("voice")
+
+
+def test_unknown_arm_names_are_rejected() -> None:
+    assert vl._arm_names("sonnet-v1,sonnet-v2") == ["sonnet-v1", "sonnet-v2"]
+    with pytest.raises(SystemExit, match="unknown arm"):
+        vl._arm_names("sonnet-v1,sonet-v2")
+
+
+def test_report_uses_the_runs_baseline() -> None:
+    rows = [_row(0, t, "sonnet-v1", 2000) for t in range(2)]
+    rows += [_row(0, 0, "sonnet-v2", 1000), _row(0, 1, "sonnet-v2", 1500)]
+    md = vl.render_report(rows, baseline="sonnet-v1")
+    assert "| sonnet-v1 |" in md and "-0.75 s, 2/2" in md
+    assert vl.run_baseline(vl.RUNS / "voice-latency-1") == "sonnet"  # older run: default
+
+
+def test_committed_length_run_matches_the_write_up() -> None:
+    run = vl.RUNS / "voice-latency-2"
+    assert vl.run_baseline(run) == "sonnet-v1"
+    judge = [json.loads(x) for x in (run / "judge.jsonl").read_text().splitlines()]
+    md = vl.render_report(vl.load_calls(run), judge, vl.run_baseline(run))
+    assert "| sonnet-v2 | 26 | 6 | 25 | 57 |" in md and "| haiku-v2 | 30 | 4 | 23 | 57 |" in md
+    assert "| sonnet-v2 | 34 / 37 | 5% |" in md and "| sonnet-v1 | 41 / 54 | 58% |" in md
