@@ -14,7 +14,7 @@ PROMPT_DIR = Path(__file__).resolve().parent
 
 ACTIVE: dict[str, int] = {
     "counselor_reply": 4,
-    "counselor_voice": 1,
+    "counselor_voice": 4,
     "extractor": 4,
     "recommender": 4,
 }

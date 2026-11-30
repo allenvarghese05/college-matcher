@@ -1,0 +1,29 @@
+{
+  "started_at": "2026-11-30T14:24:24",
+  "arms": [
+    {
+      "name": "sonnet-v2",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "thinking": null,
+      "cache_history": true,
+      "voice_prompt": 2,
+      "note": "the app after the length fix: voice prompt v2"
+    },
+    {
+      "name": "sonnet-v3",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "thinking": null,
+      "cache_history": true,
+      "voice_prompt": 3,
+      "note": "v2 plus review fixes (income fallback, grades reassurance, safety exception)"
+    }
+  ],
+  "conversations": 6,
+  "turns": 57,
+  "seed": 20261129,
+  "baseline": "sonnet-v2",
+  "finished_at": "2026-11-30T14:28:23",
+  "cost_usd": 0.3816
+}

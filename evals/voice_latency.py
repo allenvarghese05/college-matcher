@@ -7,8 +7,9 @@ on the same real conversation turns, in one run.
 
 Inputs: the recorded reply requests from the live run (``evals/recordings/stream-*.json``,
 exact history + per-turn counselor note as the app sent them). The system prompt is
-rebuilt as the app's current *voice* prompt (``reply_system_prompt("voice")``), so every
-arm answers a spoken turn.
+rebuilt as the app's *voice* prompt, so every arm answers a spoken turn. An arm can pin a
+voice-prompt version (``Arm.voice_prompt``; default the active one), so one run can
+compare prompt versions on the same turns.
 
 Method (latency guide rules: compare within one run, same inputs, same client):
 * conversations are replayed turn by turn, in order, so a history cache can carry over;
@@ -18,9 +19,12 @@ Method (latency guide rules: compare within one run, same inputs, same client):
 
 Subcommands::
 
-    run     --conversations 6 --max-turns 10 [--arms a,b] [--out DIR]   (billed)
-    report  --run DIR                                                    (free)
-    judge   --run DIR [--turns 30]                                       (billed, Opus)
+    run     --conversations 6 --max-turns 10 [--arms a,b] [--baseline ARM] [--out DIR]  (billed)
+    report  --run DIR                                                                  (free)
+    judge   --run DIR [--turns 30] [--arms a,b]                              (billed, Opus)
+
+Each run saves its baseline arm in ``meta.json`` (runs without one used ``sonnet``);
+"today" in the report and the judge means that arm.
 
 ``run`` writes ``<out>/calls.jsonl`` (one row per arm x turn: timings, usage, cost, reply
 text). ``report`` prints a markdown table: first text / first sentence / full reply
@@ -62,35 +66,108 @@ class Arm:
     effort: str = "low"
     thinking: dict[str, Any] | None = None  # None = model default (adaptive)
     cache_history: bool = False
+    voice_prompt: int | None = None  # counselor_voice version; None = the active one
     note: str = ""
 
 
 ARMS: dict[str, Arm] = {
     a.name: a
     for a in (
-        Arm("sonnet", "claude-sonnet-5-5", note="today: Sonnet 5.5, low effort, adaptive thinking"),
+        # voice-latency-1 (speed); pinned to the voice prompt that run used
+        Arm(
+            "sonnet",
+            "claude-sonnet-5-5",
+            voice_prompt=1,
+            note="today: Sonnet 5.5, low effort, adaptive thinking",
+        ),
         Arm(
             "sonnet-nothink",
             "claude-sonnet-5-5",
             thinking={"type": "between_tools"},
+            voice_prompt=1,
             note="thinking off (between_tools)",
         ),
         Arm(
             "sonnet-cache",
             "claude-sonnet-5-5",
             cache_history=True,
+            voice_prompt=1,
             note="also cache the history (breakpoint on the newest user message)",
         ),
-        Arm("haiku", "claude-haiku-5-5", note="Haiku 5.5, low effort, adaptive thinking"),
+        Arm(
+            "haiku",
+            "claude-haiku-5-5",
+            voice_prompt=1,
+            note="Haiku 5.5, low effort, adaptive thinking",
+        ),
         Arm(
             "haiku-nothink",
             "claude-haiku-5-5",
             thinking={"type": "disabled"},
+            voice_prompt=1,
             note="Haiku 5.5, thinking off",
         ),
+        # voice-length (voice-latency-2): voice prompt v1 vs v2 on the same turns
+        Arm(
+            "sonnet-v1",
+            "claude-sonnet-5-5",
+            cache_history=True,
+            voice_prompt=1,
+            note="the app before the length fix: Sonnet, history cached, voice prompt v1",
+        ),
+        Arm(
+            "sonnet-v2",
+            "claude-sonnet-5-5",
+            cache_history=True,
+            voice_prompt=2,
+            note="the app after the length fix: voice prompt v2",
+        ),
+        Arm(
+            "sonnet-v3",
+            "claude-sonnet-5-5",
+            cache_history=True,
+            voice_prompt=3,
+            note="v2 plus review fixes (income fallback, grades reassurance, safety exception)",
+        ),
+        Arm(
+            "sonnet-v4",
+            "claude-sonnet-5-5",
+            cache_history=True,
+            voice_prompt=4,
+            note="v3 plus: a two-part question counts as one; never self-correct aloud",
+        ),
+        Arm("haiku-v1", "claude-haiku-5-5", voice_prompt=1, note="Haiku 5.5, voice prompt v1"),
+        Arm("haiku-v2", "claude-haiku-5-5", voice_prompt=2, note="Haiku 5.5, voice prompt v2"),
     )
 }
-BASELINE = "sonnet"
+BASELINE = "sonnet"  # default baseline; a run's meta.json can name another
+
+
+def _arm_names(csv: str) -> list[str]:
+    names = [a for a in csv.split(",") if a]
+    unknown = [a for a in names if a not in ARMS]
+    if unknown:
+        raise SystemExit(f"unknown arm(s): {', '.join(unknown)}; known: {', '.join(ARMS)}")
+    return names
+
+
+def run_baseline(run_dir: Path) -> str:
+    meta = run_dir / "meta.json"
+    return json.loads(meta.read_text()).get("baseline", BASELINE) if meta.exists() else BASELINE
+
+
+def voice_version(arm: Arm) -> int:
+    from app.counselor.prompts import load_prompt
+
+    return load_prompt("counselor_voice", arm.voice_prompt).version
+
+
+def system_for(arm: Arm) -> str:
+    """The voice system prompt this arm answers with (base reply prompt + voice addendum)."""
+    from app.counselor.prompts import load_prompt
+
+    voice = load_prompt("counselor_voice", arm.voice_prompt).text  # None = active version
+    return f"{load_prompt('counselor_reply').text}\n\n{voice}"
 
 
 # ------------------------------------------------------------------ inputs
@@ -198,11 +275,12 @@ def _client() -> Any:
 
 async def run(args: argparse.Namespace) -> None:
     from app.core.cost import cost_usd
-    from app.counselor.orchestrator import reply_system_prompt
 
-    arms = [ARMS[a] for a in args.arms.split(",")]
+    arms = [ARMS[a] for a in _arm_names(args.arms)]
+    if args.baseline not in {a.name for a in arms}:
+        raise SystemExit(f"--baseline {args.baseline} is not among --arms")
     convs = pick(load_conversations(), args.conversations, args.max_turns)
-    system = reply_system_prompt("voice")
+    systems = {a.name: system_for(a) for a in arms}
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     calls = out / "calls.jsonl"
@@ -210,10 +288,11 @@ async def run(args: argparse.Namespace) -> None:
         raise SystemExit(f"{calls} exists; pick a new --out")
     meta: dict[str, Any] = {
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-        "arms": [a.__dict__ for a in arms],
+        "arms": [{**a.__dict__, "voice_prompt": voice_version(a)} for a in arms],
         "conversations": len(convs),
         "turns": sum(len(c) for c in convs),
         "seed": SEED,
+        "baseline": args.baseline,
     }
     (out / "meta.json").write_text(json.dumps(meta, indent=2))
     client = _client()
@@ -226,7 +305,7 @@ async def run(args: argparse.Namespace) -> None:
                 k = (ci * 7 + ti) % len(arms)
                 order = arms[k:] + arms[:k]
                 for arm in order:
-                    t = await time_call(client, arm, system, req["messages"])
+                    t = await time_call(client, arm, systems[arm.name], req["messages"])
                     cost = cost_usd(arm.model, **t.usage) if t.usage else 0.0
                     spent += cost
                     row = {
@@ -285,14 +364,16 @@ def load_calls(run_dir: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in (run_dir / "calls.jsonl").read_text().splitlines()]
 
 
-def paired_delta(rows: list[dict], arm: str, metric: str) -> tuple[float | None, int, int]:
+def paired_delta(
+    rows: list[dict], arm: str, metric: str, baseline: str = BASELINE
+) -> tuple[float | None, int, int]:
     """Median per-turn difference vs the baseline (arm - baseline), and how many of the
     paired turns the arm was faster on."""
     by: dict[tuple[int, int], dict[str, float]] = defaultdict(dict)
     for r in rows:
         if r.get(metric) is not None and not r.get("error"):
             by[(r["conv"], r["turn"])][r["arm"]] = r[metric]
-    diffs = [v[arm] - v[BASELINE] for v in by.values() if arm in v and BASELINE in v]
+    diffs = [v[arm] - v[baseline] for v in by.values() if arm in v and baseline in v]
     faster = sum(d < 0 for d in diffs)
     return pct(diffs, 0.5), faster, len(diffs)
 
@@ -303,11 +384,15 @@ def fmt(v: float | None, unit: str = "") -> str:
     return f"{v / 1000:.2f} s" if unit == "s" else f"{v:.0f}"
 
 
-def render_report(rows: list[dict[str, Any]], judge: list[dict[str, Any]] | None = None) -> str:
+def render_report(
+    rows: list[dict[str, Any]],
+    judge: list[dict[str, Any]] | None = None,
+    baseline: str = BASELINE,
+) -> str:
     arms = list(dict.fromkeys(r["arm"] for r in rows))
     lines = [
         "| Setup | First words p50 / p90 | First sentence p50 / p90 | Full reply p50 | "
-        "Sentence vs today (median, faster on) | Cache read / uncached input (mean tokens) | "
+        f"Sentence vs {baseline} (median, faster on) | Cache read / uncached input (mean tokens) | "
         "Output tokens (mean) | Cost per turn | Errors |",
         "|---|---|---|---|---|---|---|---|---|",
     ]
@@ -321,10 +406,10 @@ def render_report(rows: list[dict[str, Any]], judge: list[dict[str, Any]] | None
         def mean(k: str, ok: list[dict[str, Any]] = ok) -> float:
             return sum(r.get(k, 0) for r in ok) / max(len(ok), 1)
 
-        if arm == BASELINE:
+        if arm == baseline:
             delta = "—"
         else:
-            d, faster, n = paired_delta(rows, arm, "first_sentence_ms")
+            d, faster, n = paired_delta(rows, arm, "first_sentence_ms", baseline)
             delta = "—" if d is None else f"{d / 1000:+.2f} s, {faster}/{n}"
         lines.append(
             f"| {arm} | {fmt(pct(ft, 0.5), 's')} / {fmt(pct(ft, 0.9), 's')} | "
@@ -354,7 +439,7 @@ def render_report(rows: list[dict[str, Any]], judge: list[dict[str, Any]] | None
     if judge:
         lines += [
             "",
-            "Blind judge (Opus 5.5) vs today's reply on the same turn:",
+            f"Blind judge (Opus 5.5) vs {baseline} on the same turn:",
             "",
             "| Setup | Better | Same | Worse | n |",
             "|---|---|---|---|---|",
@@ -376,7 +461,7 @@ def report(args: argparse.Namespace) -> None:
         if judge_path.exists()
         else None
     )
-    print(render_report(load_calls(run_dir), judge))
+    print(render_report(load_calls(run_dir), judge, run_baseline(run_dir)))
 
 
 # ------------------------------------------------------------------ judge
@@ -423,11 +508,13 @@ async def judge(args: argparse.Namespace) -> None:
     run_dir = Path(args.run)
     rows = [r for r in load_calls(run_dir) if not r.get("error")]
     meta = json.loads((run_dir / "meta.json").read_text())
+    baseline = meta.get("baseline", BASELINE)
+    only = set(_arm_names(args.arms)) if args.arms else None
     convs = pick(load_conversations(), meta["conversations"], 10_000)
     by: dict[tuple[int, int], dict[str, dict]] = defaultdict(dict)
     for r in rows:
         by[(r["conv"], r["turn"])][r["arm"]] = r
-    keys = sorted(k for k, v in by.items() if BASELINE in v)
+    keys = sorted(k for k, v in by.items() if baseline in v)
     rng = random.Random(SEED)
     keys = sorted(rng.sample(keys, min(args.turns, len(keys))))
     out = run_dir / "judge.jsonl"
@@ -442,9 +529,11 @@ async def judge(args: argparse.Namespace) -> None:
         for conv, turn in keys:
             ctx = _context(convs[conv][turn]["messages"])
             for arm, r in by[(conv, turn)].items():
-                if arm == BASELINE or (conv, turn, arm) in done:
+                if arm == baseline or (conv, turn, arm) in done:
                     continue
-                base = by[(conv, turn)][BASELINE]
+                if only is not None and arm not in only:
+                    continue
+                base = by[(conv, turn)][baseline]
                 flip = rng.random() < 0.5
                 a, b = (r, base) if flip else (base, r)
                 user = (
@@ -504,14 +593,16 @@ def main() -> None:
     r = sub.add_parser("run")
     r.add_argument("--conversations", type=int, default=6)
     r.add_argument("--max-turns", type=int, default=10)
-    r.add_argument("--arms", default=",".join(ARMS))
-    r.add_argument("--out", default=str(RUNS / "voice-latency-2"))
+    r.add_argument("--arms", required=True, help=f"comma-separated, from: {','.join(ARMS)}")
+    r.add_argument("--out", default=str(RUNS / "voice-latency-3"))
     r.add_argument("--max-usd", type=float, default=3.0)
+    r.add_argument("--baseline", default=BASELINE, help="arm the others are compared with")
     rp = sub.add_parser("report")
     rp.add_argument("--run", default=str(RUNS / "voice-latency-1"))
     j = sub.add_parser("judge")
     j.add_argument("--run", default=str(RUNS / "voice-latency-1"))
     j.add_argument("--turns", type=int, default=30)
+    j.add_argument("--arms", default="", help="judge only these arms (default: all)")
     j.add_argument("--max-usd", type=float, default=3.0)
     args = ap.parse_args()
     if args.cmd == "run":

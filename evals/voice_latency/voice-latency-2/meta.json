@@ -1,0 +1,48 @@
+{
+  "started_at": "2026-11-30T14:00:56",
+  "arms": [
+    {
+      "name": "sonnet-v1",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "thinking": null,
+      "cache_history": true,
+      "voice_prompt": 1,
+      "note": "the app before the length fix: Sonnet, history cached, voice prompt v1"
+    },
+    {
+      "name": "sonnet-v2",
+      "model": "claude-sonnet-5-5",
+      "effort": "low",
+      "thinking": null,
+      "cache_history": true,
+      "voice_prompt": 2,
+      "note": "the app after the length fix: voice prompt v2"
+    },
+    {
+      "name": "haiku-v1",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "thinking": null,
+      "cache_history": false,
+      "voice_prompt": 1,
+      "note": "Haiku 5.5, voice prompt v1"
+    },
+    {
+      "name": "haiku-v2",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "thinking": null,
+      "cache_history": false,
+      "voice_prompt": 2,
+      "note": "Haiku 5.5, voice prompt v2"
+    }
+  ],
+  "conversations": 6,
+  "turns": 57,
+  "seed": 20261129,
+  "baseline": "sonnet-v1",
+  "finished_at": "2026-11-30T14:07:19",
+  "cost_usd": 0.4045,
+  "judge_cost_usd": 0.815
+}

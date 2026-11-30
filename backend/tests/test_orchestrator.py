@@ -548,7 +548,7 @@ def test_voice_turns_get_the_spoken_style_addendum() -> None:
     assert voice.startswith(chat) and "spoken out loud" in voice
     assert "spoken out loud" not in chat
     assert reply_prompt_id("chat") == "counselor_reply.v4"
-    assert reply_prompt_id("voice") == "counselor_reply.v4+counselor_voice.v1"
+    assert reply_prompt_id("voice") == "counselor_reply.v4+counselor_voice.v4"
 
 
 async def test_follow_up_is_planned_persisted_and_the_checklist_still_completes(
