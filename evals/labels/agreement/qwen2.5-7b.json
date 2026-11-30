@@ -1,0 +1,521 @@
+{
+ "base_url": "http://localhost:11434/v1",
+ "finished_at": "2026-11-28",
+ "kind": "model",
+ "model": "qwen2.5:7b-instruct",
+ "rater": "qwen2.5-7b",
+ "scores": {
+  "aaliyah-ga": {
+   "138558": {
+    "s1": 1,
+    "why": "Biology is close but not biomedical sciences; far from home."
+   },
+   "138901": {
+    "s1": 1,
+    "why": "Biology is relevant but not biomedical sciences."
+   },
+   "139463": {
+    "s1": 1,
+    "why": "Biology program is relevant but lacks biomedical sciences; close to home but may be perceived as expensive."
+   },
+   "139621": {
+    "s1": 1,
+    "why": "Biology is relevant but not biomedical sciences."
+   },
+   "139700": {
+    "s1": 0,
+    "why": "Program is not biomedical sciences and school is too large for stated preferences."
+   },
+   "149772": {
+    "s1": 1,
+    "why": "Biology program is relevant but not biomedical sciences. Distance is a step off."
+   },
+   "156295": {
+    "s1": 1,
+    "why": "Biology program is relevant but lacks direct biomedical sciences focus."
+   },
+   "160065": {
+    "s1": 1,
+    "why": "Biology and health sciences are relevant, but not biomedical sciences. Distance is a step off."
+   },
+   "229887": {
+    "s1": 0,
+    "why": "Far from home and expensive."
+   }
+  },
+  "bella-la": {
+   "159416": {
+    "s1": 0,
+    "why": "Budget conflict with stated $2,000/year limit."
+   },
+   "159647": {
+    "s1": 0,
+    "why": "Apparel and Textiles is not fashion merchandising, and exceeds the budget."
+   },
+   "159717": {
+    "s1": 0,
+    "why": "Net price exceeds budget; program is not in fashion."
+   },
+   "159939": {
+    "s1": 0,
+    "why": "Budget conflict with stated $2,000/year limit."
+   },
+   "159966": {
+    "s1": 0,
+    "why": "Budget conflict with stated $2,000/year limit."
+   },
+   "159993": {
+    "s1": 0,
+    "why": "Budget conflict with stated $2,000/year limit."
+   },
+   "160065": {
+    "s1": 0,
+    "why": "Marketing does not match her fashion and sewing interests."
+   },
+   "160612": {
+    "s1": 0,
+    "why": "Budget conflict with stated $2,000/year limit."
+   },
+   "160658": {
+    "s1": 0,
+    "why": "Net price far exceeds budget; no fashion merchandising."
+   },
+   "175616": {
+    "s1": 0,
+    "why": "Net price exceeds budget; far from home."
+   },
+   "176053": {
+    "s1": 0,
+    "why": "Budget conflict with stated $2,000/year limit."
+   },
+   "227863": {
+    "s1": 0,
+    "why": "Budget conflict with stated $2,000/year limit."
+   }
+  },
+  "destiny-ms": {
+   "106342": {
+    "s1": 0,
+    "why": "Nursing programs are not BSN, and the school is outside the student's state."
+   },
+   "176017": {
+    "s1": 1,
+    "why": "Nursing program is relevant but not exact BSN match."
+   },
+   "176035": {
+    "s1": 1,
+    "why": "Nursing program is relevant but school is outside the 200 mi max distance."
+   },
+   "219639": {
+    "s1": 1,
+    "why": "Nursing program is relevant but school is outside the student's preferred distance."
+   },
+   "220701": {
+    "s1": 1,
+    "why": "Nursing program is relevant but location is a step farther than ideal."
+   },
+   "442569": {
+    "s1": 0,
+    "why": "Nursing program is not BSN and far from home."
+   }
+  },
+  "ethan-vt": {
+   "107983": {
+    "s1": 0,
+    "why": "Too far from the student's desired location."
+   },
+   "110413": {
+    "s1": 1,
+    "why": "Geological and Earth Sciences/Geosciences is adjacent to the student's interests, and the location is a significant fit."
+   },
+   "126562": {
+    "s1": 1,
+    "why": "Physics is relevant but not climate science, and the location is closer than desired."
+   },
+   "127918": {
+    "s1": 1,
+    "why": "Physics program is relevant but not exactly astronomy or climate science."
+   },
+   "154235": {
+    "s1": 0,
+    "why": "Too far from the student's desired location."
+   },
+   "170806": {
+    "s1": 0,
+    "why": "Program is in conservation, not physics or climate science."
+   },
+   "176947": {
+    "s1": 1,
+    "why": "Physics is adjacent to astronomy and climate science, but the location is not ideal."
+   },
+   "192703": {
+    "s1": 1,
+    "why": "Atmospheric Sciences and Meteorology is close to the student's interests, but not a perfect match for his dream of studying the universe or climate."
+   },
+   "221519": {
+    "s1": 0,
+    "why": "Too far from the West Coast and focuses on natural resources and geology rather than astronomy or climate science."
+   },
+   "224004": {
+    "s1": 0,
+    "why": "Program is in conservation, not physics or climate science."
+   },
+   "243780": {
+    "s1": 0,
+    "why": "Purdue is in Indiana, not far enough from Vermont."
+   },
+   "433660": {
+    "s1": 0,
+    "why": "Florida is not out of state and does not meet the student's dream of being 2000 miles away."
+   }
+  },
+  "hannah-mt": {
+   "127060": {
+    "s1": 1,
+    "why": "City setting conflicts with rural preference."
+   },
+   "142522": {
+    "s1": 1,
+    "why": "Animal Sciences and Wildlife program align, but campus size conflicts with student preference."
+   },
+   "180461": {
+    "s1": 2,
+    "why": "Direct match with animal science program and rural setting."
+   },
+   "180489": {
+    "s1": 1,
+    "why": "Wildlife program is a good match, but the size and setting are not as small and quiet as desired."
+   },
+   "180647": {
+    "s1": 1,
+    "why": "Wildlife program is relevant but not a direct match for animal science."
+   },
+   "200572": {
+    "s1": 1,
+    "why": "Wildlife management is relevant but not a direct match to her interests in animals and rangeland."
+   },
+   "230038": {
+    "s1": 0,
+    "why": "Provo is far from home and the program is not animal science."
+   },
+   "230782": {
+    "s1": 0,
+    "why": "Zoology/Animal Biology is not animal science, and the school is much larger and urban."
+   },
+   "235431": {
+    "s1": 0,
+    "why": "Program is not in animal science and scares her with its size."
+   },
+   "236692": {
+    "s1": 0,
+    "why": "Too large and urban for the student's preference."
+   }
+  },
+  "jose-nm": {
+   "127918": {
+    "s1": 0,
+    "why": "Distance conflict with student's later stated preference."
+   },
+   "128106": {
+    "s1": 1,
+    "why": "Close to home, relevant major, but far distance conflicts with initial preference."
+   },
+   "142522": {
+    "s1": 1,
+    "why": "Close to home, relevant program, but far distance conflicts with late stated preference."
+   },
+   "180203": {
+    "s1": 0,
+    "why": "Program is unrelated to forestry or wildland fire."
+   },
+   "180647": {
+    "s1": 0,
+    "why": "Too far from stated preference."
+   },
+   "182005": {
+    "s1": 0,
+    "why": "Too far from stated preference and no forestry program."
+   },
+   "187596": {
+    "s1": 1,
+    "why": "Natural Resources Conservation and Research is adjacent to forestry and the school is rural, aligning with interests."
+   },
+   "187648": {
+    "s1": 1,
+    "why": "Natural resources conservation and wildlife management are relevant but not forestry or wildland fire."
+   },
+   "188030": {
+    "s1": 1,
+    "why": "Natural Resources Conservation and Research is relevant but not forestry or wildland fire."
+   },
+   "188304": {
+    "s1": 1,
+    "why": "Natural resources conservation and wildlife management are relevant but not forestry or wildland fire."
+   },
+   "230038": {
+    "s1": 0,
+    "why": "Program is not forestry or wildland fire, and location is far from stated preference."
+   },
+   "230807": {
+    "s1": 1,
+    "why": "Desired forestry/wildland fire not directly offered, far distance."
+   }
+  },
+  "kenji-hi": {
+   "141361": {
+    "s1": 0,
+    "why": "Communications and Media Studies is not a direct path to filmmaking or cinematography."
+   },
+   "157076": {
+    "s1": 0,
+    "why": "Communications and Media Studies is not a direct path to filmmaking or cinematography."
+   },
+   "171146": {
+    "s1": 1,
+    "why": "Close to student's interests but not a direct film program."
+   },
+   "174844": {
+    "s1": 1,
+    "why": "Close to student's interests but far from home."
+   },
+   "190549": {
+    "s1": 1,
+    "why": "Close to student's interests and goals, but program names differ."
+   },
+   "190664": {
+    "s1": 1,
+    "why": "Film program is relevant but not exact, and distance is significant."
+   },
+   "192749": {
+    "s1": 1,
+    "why": "Film program is relevant but not a direct match for student's interests."
+   },
+   "203465": {
+    "s1": 1,
+    "why": "Visual and Performing Arts is adjacent to filmmaking."
+   },
+   "205957": {
+    "s1": 0,
+    "why": "Far distance and non-film program."
+   },
+   "211468": {
+    "s1": 1,
+    "why": "Close to student's interests but not film school."
+   },
+   "217633": {
+    "s1": 1,
+    "why": "Film program is relevant but far from student's preference."
+   },
+   "447689": {
+    "s1": 1,
+    "why": "Close to student's interests but far from home."
+   }
+  },
+  "luis-il": {
+   "143118": {
+    "s1": 1,
+    "why": "Supply chain management is adjacent to the described interests and the school is in the city, aligning with the setting preference."
+   },
+   "144005": {
+    "s1": 1,
+    "why": "Supply chain management not offered, closest match is Management and Operations."
+   },
+   "145336": {
+    "s1": 1,
+    "why": "Supply chain management not directly offered, but related field."
+   },
+   "145497": {
+    "s1": 0,
+    "why": "Supply chain management not offered; school is non-profit with unrelated programs."
+   },
+   "145619": {
+    "s1": 1,
+    "why": "Supply chain management not directly offered, but related fields are."
+   },
+   "147536": {
+    "s1": 1,
+    "why": "Supply chain management not directly offered, but related programs available."
+   },
+   "148627": {
+    "s1": 1,
+    "why": "Supply chain management not explicitly offered, but related to Management and Operations."
+   },
+   "150677": {
+    "s1": 0,
+    "why": "Distance and setting conflict with stated preferences."
+   },
+   "172699": {
+    "s1": 0,
+    "why": "Industrial focus doesn't align with supply chain interest; far from home."
+   },
+   "239318": {
+    "s1": 1,
+    "why": "Industrial Engineering is adjacent to supply chain management, and the school is outside the preferred city."
+   },
+   "451750": {
+    "s1": 0,
+    "why": "Program is not supply chain management and student wants to commute or stay in Chicago."
+   },
+   "490805": {
+    "s1": 1,
+    "why": "Supply chain management is adjacent to management and operations, and the school is slightly farther than ideal."
+   }
+  },
+  "marcus-al": {
+   "139700": {
+    "s1": 1,
+    "why": "Construction Management is relevant but far from home."
+   }
+  },
+  "maya-oh": {
+   "144962": {
+    "s1": 1,
+    "why": "Design program is adjacent to industrial design."
+   },
+   "147679": {
+    "s1": 0,
+    "why": "Far from home and no industrial design program."
+   },
+   "152567": {
+    "s1": 0,
+    "why": "Mechanical engineering and drafting do not align with drawing, fixing bikes, or industrial design."
+   },
+   "157951": {
+    "s1": 1,
+    "why": "Mechanical Engineering is adjacent to her interests, and the distance is a step up."
+   },
+   "169248": {
+    "s1": 1,
+    "why": "Mechanical and drafting/engineering technologies are adjacent to industrial design."
+   },
+   "169716": {
+    "s1": 0,
+    "why": "Mechanical engineering does not align with drawing, fixing bikes, or industrial design interests."
+   },
+   "172699": {
+    "s1": 1,
+    "why": "Close to interests but not industrial design."
+   },
+   "201654": {
+    "s1": 1,
+    "why": "Design and Applied Arts is relevant but not industrial design."
+   },
+   "212656": {
+    "s1": 0,
+    "why": "Design program is not industrial design, and school is far from home."
+   },
+   "217013": {
+    "s1": 0,
+    "why": "Design program is not industrial design and location is far."
+   },
+   "237899": {
+    "s1": 0,
+    "why": "Industrial design not offered; closest match is fine and studio arts."
+   },
+   "490805": {
+    "s1": 0,
+    "why": "Mechanical engineering does not align with drawing, fixing bikes, or industrial design."
+   }
+  },
+  "megan-ne": {
+   "153001": {
+    "s1": 1,
+    "why": "Teacher Education and Business Administration are adjacent fields to the student's interests."
+   },
+   "153320": {
+    "s1": 0,
+    "why": "Religious school conflicts with student's undecided and secular interests."
+   },
+   "153375": {
+    "s1": 1,
+    "why": "Teacher Education and Social Work are relevant, but far from baking or volleyball."
+   },
+   "154855": {
+    "s1": 1,
+    "why": "Teacher education and business administration are adjacent to her interests but don't align with her vague dream."
+   },
+   "155308": {
+    "s1": 0,
+    "why": "No clear fit with student's interests or goals."
+   },
+   "155335": {
+    "s1": 1,
+    "why": "Vague dream and no major preference, but programs are relevant."
+   },
+   "176789": {
+    "s1": 0,
+    "why": "Distance and size conflict with stated preferences."
+   },
+   "178624": {
+    "s1": 1,
+    "why": "Some relevant programs but not directly aligned with her interests."
+   },
+   "179955": {
+    "s1": 0,
+    "why": "Programs don't align with student's interests and goals."
+   },
+   "181394": {
+    "s1": 1,
+    "why": "Vague dream and undecided major; town setting matches but programs are not a clear fit."
+   },
+   "219198": {
+    "s1": 1,
+    "why": "Vague dream and undecided interests make the business program a stretch."
+   },
+   "219277": {
+    "s1": 0,
+    "why": "The programs do not align with the student's interests and goals, and the rural setting is a significant distance from home."
+   }
+  },
+  "priya-nj": {
+   "119605": {
+    "s1": 0,
+    "why": "Distance and location conflict with student's preferences."
+   },
+   "120883": {
+    "s1": 0,
+    "why": "Prestige mismatch, far distance, and non-CS program."
+   },
+   "123554": {
+    "s1": 1,
+    "why": "Computer Science program, but not the top-10 school she wanted."
+   },
+   "129941": {
+    "s1": 1,
+    "why": "Computer Science program is relevant but not as prestigious as top-10 schools."
+   },
+   "161004": {
+    "s1": 1,
+    "why": "Prestige match, but location and size are off."
+   },
+   "209825": {
+    "s1": 0,
+    "why": "Distance and location conflict with student's preferences."
+   },
+   "211291": {
+    "s1": 1,
+    "why": "Computer Engineering is a relevant but adjacent field to Computer Science."
+   },
+   "212656": {
+    "s1": 0,
+    "why": "Prestige mismatch and location too far."
+   },
+   "213774": {
+    "s1": 1,
+    "why": "Computer Science program, but general focus rather than machine learning or app development."
+   },
+   "216339": {
+    "s1": 1,
+    "why": "Computer science program is relevant but not as prestigious as top-10 schools."
+   },
+   "230816": {
+    "s1": 0,
+    "why": "Prestige mismatch, Bennington is not a top-10 school."
+   },
+   "436818": {
+    "s1": 1,
+    "why": "Computer Science program is relevant but location and size are not top priorities for the student."
+   }
+  }
+ }
+}

@@ -1,5 +1,6 @@
 .PHONY: voice-probe setup db-up db-down dev-api test lint fmt migrate data data-sample data-cip-download eval dev-web \
-	eval-db eval-replay eval-record-smoke eval-live pool label
+	eval-db eval-replay eval-record-smoke eval-live pool label \
+	agree-human agree-judge agree-report
 
 BACKEND := backend
 
@@ -121,6 +122,22 @@ pool:
 
 label:
 	cd $(BACKEND) && uv run python ../evals/labels/label.py $(ARGS)
+
+# Second raters for the labels (evals/labels/agreement.py, CHEATSHEET.md).
+#   make agree-human RATER=allen
+#   make agree-judge RATER=qwen2.5-7b MODEL=qwen2.5:7b-instruct
+#   make agree-judge RATER=gpt MODEL=<model> BASE_URL=https://api.openai.com/v1 KEY_ENV=OPENAI_API_KEY
+AGREE_BASE_URL ?= http://localhost:11434/v1
+agree-human:
+	cd $(BACKEND) && uv run python ../evals/labels/agreement.py human --rater $(RATER)
+
+agree-judge:
+	cd $(BACKEND) && uv run python ../evals/labels/agreement.py judge --rater $(RATER) \
+		--model '$(MODEL)' --base-url '$(or $(BASE_URL),$(AGREE_BASE_URL))' \
+		$(if $(KEY_ENV),--api-key-env $(KEY_ENV)) $(ARGS)
+
+agree-report:
+	cd $(BACKEND) && uv run python ../evals/labels/agreement.py report
 
 # ---- Web ----
 
