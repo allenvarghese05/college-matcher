@@ -8,27 +8,27 @@ A voice-and-text college counselor for US high school students. It talks with a 
 
 ## Results
 
-From [`docs/results.md`](docs/results.md): a live run of 36 simulated students on the current app (`live-20261130-152135`, 2026-11-30: fixed retriever, follow-up questions, history caching), plus a labeled retrieval benchmark on 12 of them.
+From [`docs/results.md`](docs/results.md): a live run of 36 simulated students on the current app (`live-20261201-103918`, 2026-12-01: fixed retriever, at most two follow-up questions, history caching), plus a labeled retrieval benchmark on 12 of them.
 
 | Metric | Value |
 |---|---|
-| **Groundedness** (claims verified against the database) | **0.997** (1,250 / 1,254) |
-| Recommended schools not in the retrieved set | 0 / 304 (enforced by the output schema) |
-| Sessions reaching recommendations | 33 / 36 (3 hit the 12-turn cap before the last readiness item) |
-| Profile extraction precision / recall (all fields) | 0.85 / 0.68 |
-| **Retrieval recall@10**, hybrid + rerank (gold profile / end-to-end) | **0.60 / 0.52** live (end-to-end is a lower bound: 13 of 120 top-10 slots are unlabeled schools; 0.31 / 0.35 before the retriever fix) |
-| Turns per session (mean) | 11.4 |
-| Cost per session (mean) | $0.18 ($0.19 for sessions that reached a recommendation: Sonnet turns + one Opus call) |
-| Reply time to first token, p50 / p95 | 1.8 s / 3.5 s |
-| Retrieval latency, p50 | 0.29 s |
-| Recommendation (Opus + retrieval + verification), p50 | 29 s |
+| **Groundedness** (claims verified against the database) | **0.997** (1,290 / 1,294) |
+| Recommended schools not in the retrieved set | 0 / 322 (enforced by the output schema) |
+| Sessions reaching recommendations | 36 / 36 (ready by turn 8, median; one reached only at the 12-turn cap) |
+| Profile extraction precision / recall (all fields) | 0.84 / 0.68 |
+| **Retrieval recall@10**, hybrid + rerank (gold profile / end-to-end) | **0.60 / 0.48** live (end-to-end is a lower bound: 11 of 120 top-10 slots are unlabeled schools; 0.31 / 0.35 before the retriever fix) |
+| Turns per session (mean) | 10.5 |
+| Cost per session (mean) | $0.17 (Sonnet turns + one Opus call) |
+| Reply time to first token, p50 / p95 | 1.5 s / 3.4 s |
+| Retrieval latency, p50 | 0.12 s |
+| Recommendation (Opus + retrieval + verification), p50 | 28 s |
 | Voice time to first audio, median (7 live Deepgram turns) | 3.1 s (range 2.3–3.3 s) |
 
-Against the previous run (`live-full-1`, old retriever, no follow-ups): cost per session fell 13%, mostly because recommendations got cheaper (the fixed retriever passes fewer candidates to Opus) and three sessions made none. History caching saved about 21% per reply. The follow-up questions (2.4 per session) push readiness about two turns later, so 3 of 36 students ran out of the harness's 12 turns: two before giving their income, one an extraction miss. Follow-ups also crowd out the broad activities question (asked in 13 sessions, down from 29), which is the largest part of the drop in extraction recall. A real student can keep talking and the matches button stays, but matches arrive later. Details in `docs/results.md`. The run is text only, so it doesn't test the voice prompt.
+Against the previous run (`live-20261130-152135`), which had uncapped follow-ups and asked income last, the follow-up fix (at most two follow-ups, activities always asked, income asked right after the home state) brought every student to recommendations (36 of 36, up from 33; one only at the turn cap) a median two turns sooner, mainly from asking income earlier. Activities recall rose from 0.57 to 0.96. It opened a new gap: grades are rarely asked before the offer now (2 of 36 sessions), so GPA and SAT recall fell from about 0.75 to 0.23, much of it because the harness ends at the offer. End-to-end retrieval recall fell from 0.52 to 0.48, mostly from one student who took back a distance limit in the same sentence, and the extractor kept the limit. Both are the next fixes. History caching saved about 21% per reply in the previous run. Details in `docs/results.md`. The run is text only, so it doesn't test the voice prompt.
 
 *recall@10*: how many of the system's top 10 a judge marked acceptable, out of the most that could be (10, or fewer if fewer schools are acceptable). *nDCG@10*: the same, but rewarding acceptable schools ranked higher. *Gold* runs retrieval on the student's hidden true profile; *end-to-end* runs it on the profile the counselor extracted from the conversation.
 
-**Retrieval ablation** (12 labeled students; fixed retriever re-run offline on the previous run's saved profiles, every top-10 school judged):
+**Retrieval ablation** (12 labeled students; fixed retriever re-run offline on the saved profiles of the earlier run `live-full-1`, every top-10 school judged):
 
 | Mode | recall@10 gold | recall@10 end-to-end | nDCG@10 gold |
 |---|---|---|---|
@@ -36,7 +36,7 @@ Against the previous run (`live-full-1`, old retriever, no follow-ups): cost per
 | + vector search (interests → majors) | 0.44 | 0.59 | 0.44 |
 | + transparent rerank | **0.60** | **0.61** | **0.56** |
 
-In this offline re-score, end-to-end recall (0.61) matches recall on the hidden gold profiles (0.60), so on this benchmark extraction loses little and retrieval is the bigger lever. The live run's lower end-to-end figure (0.52) comes partly from unlabeled schools counted as misses, and partly from the profiles being extracted from different conversations. In the weaker modes end-to-end even scores above gold; with 12 labeled students, treat gaps of this size as noise.
+In this offline re-score, end-to-end recall (0.61) matches recall on the hidden gold profiles (0.60), so on this benchmark extraction loses little and retrieval is the bigger lever. The live run's lower end-to-end figure (0.48) comes partly from unlabeled schools counted as misses, and partly from the profiles being extracted from different conversations. In the weaker modes end-to-end even scores above gold; with 12 labeled students, treat gaps of this size as noise.
 
 **Read these numbers with the caveats.** The students are invented and played by a local model (Qwen 2.5 7B, a different family from the counselor). The relevance labels were judged by Claude Opus under a frozen rubric, not by a human. The judge saw a shuffled, source-blind pool and left a one-line rationale per school (except the final top-up, which was all system picks, so the labeler could tell their source), but it is the same model family as the recommender. Between a third and a half of the recall gain (about 36–43% on gold profiles, 45–52% end-to-end, depending on how the two rules' overlap is counted) comes from two product rules that mirror the labeling rubric: a default budget per income bracket, and a cap on far reaches. The location-honesty fixes, which the rubric does not mirror, are the largest single step. Full caveats are in [`docs/results.md`](docs/results.md) and [`evals/labels/criteria.md`](evals/labels/criteria.md).
 
