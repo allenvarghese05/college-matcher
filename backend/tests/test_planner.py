@@ -31,8 +31,8 @@ EARLY = ["dream_without_money", STRENGTHS_SUBJECTS, "activities"]
 
 def test_ordering_from_the_profile_alone() -> None:
     """dream -> interests -> classes+strengths -> activities -> home state -> money ->
-    location pref -> size/setting -> priorities -> offer matches, each step skipped once
-    the profile covers it (activities only once asked)."""
+    location pref -> size/setting -> priorities -> academics -> offer matches, each step
+    skipped once the profile covers it (activities only once asked)."""
     steps = [
         ({}, "dream_without_money"),
         ({"dream_without_money": "games"}, "interests"),
@@ -52,7 +52,8 @@ def test_ordering_from_the_profile_alone() -> None:
         ({}, "location"),  # the profile has OH: the distance/regions question
         ({"max_distance_miles": 300}, "size_setting"),
         ({"size_pref": "medium"}, "priorities"),
-        ({"priorities": ["cost"]}, "ready_to_recommend"),
+        ({"priorities": ["cost"]}, "academics"),
+        ({"gpa": 3.6}, "ready_to_recommend"),
     ]
     for add, want in steps:
         acc.update(add)
@@ -72,7 +73,9 @@ def test_ready_profile_still_asks_the_quality_checklist_first() -> None:
     asked = [*EARLY, LOCATION_PREF]
     assert plan_next_topic(p, asked) == "size_setting"
     assert plan_next_topic(p, [*asked, "size_setting"]) == "priorities"
-    assert plan_next_topic(p, [*asked, "size_setting", "priorities"]) == "ready_to_recommend"
+    assert plan_next_topic(p, [*asked, "size_setting", "priorities"]) == "academics"
+    done = [*asked, "size_setting", "priorities", "academics"]
+    assert plan_next_topic(p, done) == "ready_to_recommend"
 
 
 def test_declined_topics_are_not_asked_again() -> None:
@@ -121,24 +124,26 @@ def test_evasive_student_readiness_re_asks_are_capped() -> None:
 def test_missing_readiness_is_re_asked_once_everything_else_was_asked() -> None:
     p = _p(dream_without_money="games", interests=["art"], home_state="OH")
     core = [*EARLY, "location", LOCATION_PREF, "size_setting", "priorities"]
-    # money asked on the previous turn -> give the student a turn, ask enrichment
+    # money asked on the previous turn -> give the student a turn, ask academics
     assert plan_next_topic(p, [*core, "money"]) == "academics"
     # one more turn later, money is still missing -> re-ask it
     assert plan_next_topic(p, [*core, "money", "academics"]) == "money"
+    # academics already asked too: enrichment fills the gap turn instead
+    assert plan_next_topic(p, [*core, "academics", "money"]) == "work_values"
 
 
 def test_after_offering_matches_enrichment_topics_follow() -> None:
     p = _p(**READY)
-    asked = [*EARLY, LOCATION_PREF, "size_setting", "priorities"]
+    asked = [*EARLY, LOCATION_PREF, "size_setting", "priorities", "academics"]
     asked.append("ready_to_recommend")
-    assert plan_next_topic(p, asked) == "academics"
-    assert plan_next_topic(p, [*asked, "academics"]) == "work_values"
-    assert plan_next_topic(p, [*asked, "academics", "work_values"]) == "ready_to_recommend"
+    assert plan_next_topic(p, asked) == "work_values"
+    assert plan_next_topic(p, [*asked, "work_values"]) == "ready_to_recommend"
 
 
 def test_enrichment_for_matching_comes_before_the_offer() -> None:
     """Classes/strengths and activities feed interests -> majors matching, so a ready
-    profile still gets them before matches are offered; academics only after."""
+    profile still gets them before matches are offered, and academics just before the
+    offer."""
     p = _p(**READY, dream_without_money="games")
     seq: list[str] = []
     for _ in range(9):
@@ -150,8 +155,41 @@ def test_enrichment_for_matching_comes_before_the_offer() -> None:
         LOCATION_PREF,
         "size_setting",
         "priorities",
+        "academics",
     ]
-    assert seq[offer + 1 : offer + 3] == ["academics", "work_values"]
+    assert seq[offer + 1] == "work_values"
+
+
+@pytest.mark.parametrize("known", [{"gpa": 3.6}, {"sat": 1300}, {"act": 28}])
+def test_academics_is_skipped_when_a_gpa_or_score_is_known(known: dict[str, Any]) -> None:
+    asked = [*EARLY, LOCATION_PREF, "size_setting", "priorities"]
+    assert plan_next_topic(_p(**READY, **known), asked) == "ready_to_recommend"
+    assert plan_next_topic(_p(**READY), asked) == "academics"
+
+
+def test_match_request_between_priorities_and_academics() -> None:
+    """A student who asks for matches right after priorities gets them (waiver), then
+    academics is still asked once; that early offer had the checklist done, so it counts
+    as the real offer and the next offer comes only after enrichment."""
+    p = _p(**READY)
+    asked = [*EARLY, LOCATION_PREF, "size_setting", "priorities"]
+    assert plan_next_topic(p, asked, student_wants_matches=True) == "ready_to_recommend"
+    seq: list[str] = [*asked, "ready_to_recommend"]
+    for _ in range(3):
+        seq.append(topic_key_of(p, plan_next_topic(p, seq)))
+    assert seq[len(asked):] == [
+        "ready_to_recommend", "academics", "work_values", "ready_to_recommend"
+    ]  # fmt: skip
+
+
+def test_declined_academics_is_not_re_asked() -> None:
+    p = _p(**READY)
+    asked = [*EARLY, LOCATION_PREF, "size_setting", "priorities", "academics"]
+    assert plan_next_topic(p, asked) == "ready_to_recommend"
+    assert "academics" not in [
+        plan_next_topic(p, [*asked, "ready_to_recommend", *extra])
+        for extra in ([], ["work_values"])
+    ]
 
 
 def test_combined_topic_is_persisted_as_strengths_and_marks_both_asked() -> None:
@@ -249,9 +287,9 @@ def test_offer_made_on_a_waiver_is_repeated_once_the_checklist_is_done() -> None
     p = _p(**READY)
     waived = ["dream_without_money", "ready_to_recommend"]  # student asked early
     done = [*waived, STRENGTHS_SUBJECTS, "activities", LOCATION_PREF, "size_setting",
-            "priorities"]  # fmt: skip
+            "priorities", "academics"]  # fmt: skip
     assert plan_next_topic(p, done) == "ready_to_recommend"  # the normal offer still comes
-    assert plan_next_topic(p, [*done, "ready_to_recommend"]) == "academics"  # only once
+    assert plan_next_topic(p, [*done, "ready_to_recommend"]) == "work_values"  # only once
 
 
 def test_waiver_offer_then_checklist_answered_re_offers_exactly_once() -> None:
@@ -288,10 +326,10 @@ def test_waiver_offer_then_checklist_answered_re_offers_exactly_once() -> None:
         hist = history + [(full, t) for t in seq]
         a, o = planner_history(hist)
         seq.append(plan_next_topic(full, a, offered_after_checklist=o))
-    assert seq == ["ready_to_recommend", "academics", "work_values"]  # offered exactly once
+    assert seq == ["academics", "ready_to_recommend", "work_values"]  # offered exactly once
     # once the real offer is in the history it counts
-    a, o = planner_history([*history, (full, "ready_to_recommend")])
-    assert o is True and plan_next_topic(full, a, offered_after_checklist=o) == "academics"
+    a, o = planner_history([*history, (full, "academics"), (full, "ready_to_recommend")])
+    assert o is True and plan_next_topic(full, a, offered_after_checklist=o) == "work_values"
 
 
 def test_offer_after_checklist_covered_by_volunteered_answers_counts() -> None:
