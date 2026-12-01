@@ -11,11 +11,14 @@ from app.counselor.extractor import (
     ExtractionWire,
     Extractor,
     WireActivity,
+    WireUnclear,
     WireUpdate,
     build_user_message,
+    drop_unclear_fields,
     quote_in,
     sanitize,
     wire_to_delta,
+    wire_unclear,
 )
 from app.schemas import Activity, ProfileDelta, ProfileField, Riasec, StudentProfile, Update
 from tests.counselor_fixtures import (
@@ -33,8 +36,10 @@ def _client(fake: ScriptedAnthropic, tmp_path: Path) -> LLMClient:
     return LLMClient(mode="live", cassette_dir=tmp_path, anthropic_client=fake)
 
 
-def _wire(*updates: WireUpdate, next_topic: str = "money") -> ExtractionWire:
-    return ExtractionWire(updates=list(updates), next_topic=next_topic)  # type: ignore[arg-type]
+def _wire(
+    *updates: WireUpdate, next_topic: str = "money", unclear: list[WireUnclear] | None = None
+) -> ExtractionWire:
+    return ExtractionWire(updates=list(updates), unclear=unclear or [], next_topic=next_topic)  # type: ignore[arg-type]
 
 
 async def test_extract_returns_delta_and_next_topic_with_sonnet_params(tmp_path: Path) -> None:
@@ -71,7 +76,7 @@ async def test_extract_returns_delta_and_next_topic_with_sonnet_params(tmp_path:
     content = kw["messages"][0]["content"]
     assert LATEST in content and "counselor: Nice! Where do you live?" in content
     assert '"interests"' in content  # previous profile is in context
-    assert st.extra["next_topic"] == "money" and st.extra["prompt"] == "extractor.v4"
+    assert st.extra["next_topic"] == "money" and st.extra["prompt"] == "extractor.v5"
     assert st.input_tokens > 0
 
 
@@ -93,11 +98,14 @@ LIVE_COST_MESSAGE = (
 )
 
 
-def test_extractor_v4_has_priorities_rule_and_v3_is_kept() -> None:
+def test_extractor_v5_keeps_v4_priorities_rule_and_adds_contradictions() -> None:
     from app.counselor.prompts import ACTIVE, load_prompt
 
-    assert ACTIVE["extractor"] == 4
-    v4 = load_prompt("extractor").text
+    assert ACTIVE["extractor"] == 5
+    v5 = load_prompt("extractor").text
+    assert "Contradictions (unclear)" in v5 and "add NO update for it" in v5
+    assert "Contradictions" not in load_prompt("extractor", 4).text  # v4 stays as recorded
+    v4 = v5
     assert '"cost matters a lot" -> ["cost"]' in v4
     for phrase in ("afford", "budget", "salary", "career", "ranking", "prestige",
                    "close to home", "vibe", "community"):  # fmt: skip
@@ -139,7 +147,7 @@ async def test_live_cost_message_extracts_cost_priority(tmp_path: Path) -> None:
     assert d.gpa is not None and d.gpa.value == 3.6
     assert d.sat is not None and d.sat.value == 1310
     assert d.interests is not None and "furniture" in d.interests.value
-    assert st.extra["dropped_fields"] == [] and st.extra["prompt"] == "extractor.v4"
+    assert st.extra["dropped_fields"] == [] and st.extra["prompt"] == "extractor.v5"
     _, kw = fake.calls[0]
     assert '"cost matters a lot" -> ["cost"]' in kw["system"][0]["text"]
     assert LIVE_COST_MESSAGE in kw["messages"][0]["content"]
@@ -348,3 +356,74 @@ async def test_merged_list_keeps_evidence_for_each_surviving_quote(tmp_path: Pat
     prof = apply_delta(StudentProfile(), out.result.delta, 4, "chat")
     prof = add_extra_evidence(prof, out.extra_quotes, 4, "chat")
     assert [e.quote for e in prof.interests.evidence] == ["I love robotics", "I hate math"]
+
+
+CONTRADICTION = (
+    "I'd want to stay within an hour or two of home, but honestly I'm open to anywhere out West"
+)
+
+
+def test_unclear_needs_an_exact_quote_and_is_one_per_field() -> None:
+    wire = _wire(
+        unclear=[
+            WireUnclear(field="max_distance_miles", quote="within an hour or two of home",
+                        conflicts_with="open to anywhere out West"),
+            WireUnclear(field="max_distance_miles", quote="out West",
+                        conflicts_with="within an hour"),  # second for the same field
+            WireUnclear(field="regions", quote="anywhere in the South",  # not in message
+                        conflicts_with="out West"),
+            WireUnclear(field="size_pref", quote="out West", conflicts_with="  "),  # empty
+        ]
+    )  # fmt: skip
+    got = wire_unclear(wire, CONTRADICTION)
+    assert [(u.field, u.quote) for u in got] == [
+        ("max_distance_miles", "within an hour or two of home")
+    ]
+    assert got[0].conflicts_with == "open to anywhere out West" and got[0].asked is False
+
+
+def test_an_update_for_a_field_flagged_unclear_is_dropped() -> None:
+    delta = ProfileDelta(
+        max_distance_miles=Update(value=120, confidence=0.8, quote="within an hour or two"),
+        interests=Update(value=["coding"], confidence=0.9, quote="coding"),
+    )
+    wire = _wire(unclear=[WireUnclear(field="max_distance_miles", quote="within an hour",
+                                      conflicts_with="anywhere out West")])  # fmt: skip
+    cleaned, flagged = drop_unclear_fields(delta, wire_unclear(wire, CONTRADICTION))
+    assert flagged == ["max_distance_miles"]
+    assert cleaned.max_distance_miles is None and cleaned.interests is not None
+
+
+async def test_extractor_returns_unclear_and_keeps_neither_side(tmp_path: Path) -> None:
+    """Distance and regions are one conflict group: flagging distance drops both."""
+    fake = ScriptedAnthropic()
+    wire = _wire(
+        wire_update("max_distance_miles", 120, 0.8, "within an hour or two of home"),
+        wire_update("regions", ["west"], 0.8, "open to anywhere out West"),
+        wire_update("interests", ["coding"], 0.9, "I'd want"),
+        unclear=[WireUnclear(field="max_distance_miles", quote="within an hour or two of home",
+                             conflicts_with="open to anywhere out West")],
+    )  # fmt: skip
+    fake.add_parse("ExtractionWire", ScriptedParse(output=wire))
+    st = Stage("extract")
+    res = await Extractor(_client(fake, tmp_path)).extract([], CONTRADICTION, StudentProfile(),
+                                                           stage=st)  # fmt: skip
+    assert res.delta.max_distance_miles is None and res.delta.regions is None
+    assert res.delta.interests is not None  # unrelated fields are untouched
+    assert [(u.field, u.verbatim) for u in res.unclear] == [("max_distance_miles", True)]
+    assert st.extra["unclear"] == ["max_distance_miles"]
+
+
+def test_unclear_is_one_per_conflict_group_and_checks_the_other_side_verbatim() -> None:
+    wire = _wire(
+        unclear=[
+            WireUnclear(field="regions", quote="open to anywhere out West",
+                        conflicts_with="I want to stay close to home"),  # earlier turn
+            WireUnclear(field="max_distance_miles", quote="within an hour",
+                        conflicts_with="out West"),  # same group: ignored
+            WireUnclear(field="sat", quote="within an hour",
+                        conflicts_with="a 30 on the ACT"),  # paraphrase
+        ]
+    )  # fmt: skip
+    got = wire_unclear(wire, CONTRADICTION, ["hi", "I want to stay close to home, I think"])
+    assert [(u.field, u.verbatim) for u in got] == [("regions", True), ("sat", False)]

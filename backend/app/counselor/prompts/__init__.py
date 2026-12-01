@@ -13,9 +13,9 @@ from pathlib import Path
 PROMPT_DIR = Path(__file__).resolve().parent
 
 ACTIVE: dict[str, int] = {
-    "counselor_reply": 6,
+    "counselor_reply": 7,
     "counselor_voice": 4,
-    "extractor": 4,
+    "extractor": 5,
     "recommender": 4,
 }
 

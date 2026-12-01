@@ -8,10 +8,18 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, NamedTuple
 
-from app.schemas import NextTopic, ProfileField, StudentProfile
+from app.schemas import (
+    NextTopic,
+    ProfileDelta,
+    ProfileField,
+    StudentProfile,
+    Unclear,
+    conflict_group,
+)
 
-# The planner's hint: a NextTopic, or "follow_up" (planner-only; the extractor never picks it).
-PlannerTopic = NextTopic | Literal["follow_up"]
+# The planner's hint: a NextTopic, or "follow_up" / "clarify" (planner-only; the extractor
+# never picks them).
+PlannerTopic = NextTopic | Literal["follow_up", "clarify"]
 
 Role = Literal["user", "assistant"]
 
@@ -183,6 +191,12 @@ FOLLOW_UP_MIN_WORDS = 6
 # At most this many follow-ups per session: each one delays readiness by a turn (one
 # live re-run student had four and was never asked about income).
 MAX_FOLLOW_UPS = 2
+# Clarify: when the student said two things about the same field that can't both be true
+# (the extractor flags it as ``Unclear`` and stores neither), the next turn asks which one
+# they meant instead of guessing. Each contradiction is asked about once; at most this
+# many per session, so a self-contradicting student can't stall the intake.
+CLARIFY: Literal["clarify"] = "clarify"
+MAX_CLARIFIES = 2
 _NON_ANSWER = re.compile(
     r"\b(i\s+(?:do\s*n['’]?t|dunno)\s+know|not\s+sure|no\s+idea|idk|nothing\s+really|"
     r"no\s+preference|skip|pass)\b",
@@ -362,6 +376,7 @@ def plan_next_topic(
     student_wants_matches: bool = False,
     offered_after_checklist: bool | None = None,
     last_answer: str | None = None,
+    unclear: Sequence[Unclear] = (),
 ) -> PlannerTopic:
     """The one topic the counselor should raise next (deterministic).
 
@@ -394,6 +409,10 @@ def plan_next_topic(
     substantive (:func:`is_substantive`), this turn is ``follow_up`` — one question
     about that answer, at most ``MAX_FOLLOW_UPS`` per session. Rule 1 still wins, and a
     follow-up never follows a follow-up.
+
+    Clarify (``unclear`` = unresolved contradictions from the latest snapshot): if one
+    has not been asked about yet, this turn is ``clarify`` — before follow-ups and the
+    intake, after rule 1 — at most ``MAX_CLARIFIES`` per session.
     """
     missing = profile.missing_for_recommendation()
     asked_set = set(asked)
@@ -402,6 +421,8 @@ def plan_next_topic(
 
     if student_wants_matches:
         return "ready_to_recommend" if not missing else first_missing[0]  # type: ignore[return-value]
+    if pending_unclear(unclear) is not None and asked.count(CLARIFY) < MAX_CLARIFIES:
+        return CLARIFY
     if (
         last in FOLLOW_UP_AFTER
         and asked.count(FOLLOW_UP) < MAX_FOLLOW_UPS
@@ -452,14 +473,89 @@ TOPIC_GUIDANCE: dict[str, str] = {
     "mentioned one, name it and ask what else they do",
     "work_values": "what they want from work",
     "ready_to_recommend": "offer their college matches",
+    CLARIFY: "they said two things that don't fit together; name both kindly and ask which "
+    "one they mean. Don't pick one for them",
     FOLLOW_UP: "one follow-up about what they just told you: what draws them to it, a "
     "specific example, or why it matters to them. Don't move to a new topic yet",
 }
 
 
-def describe_topic(topic: PlannerTopic, profile: StudentProfile) -> str:
+# What each field is about, for the clarify hint.
+UNCLEAR_LABELS: dict[str, str] = {
+    "home_state": "which state they live in",
+    "income_bracket": "their family's income and what they can pay",
+    "budget_cap": "what their family can pay",
+    "max_distance_miles": "how far from home they'd go or where",
+    "regions": "how far from home they'd go or where",
+    "size_pref": "school size",
+    "setting_pref": "campus setting",
+    "gpa": "their GPA",
+    "sat": "their test scores",
+    "act": "their test scores",
+}
+
+
+def pending_unclear(unclear: Sequence[Unclear]) -> Unclear | None:
+    """The oldest contradiction not yet asked about (what a ``clarify`` turn asks)."""
+    return next((u for u in unclear if not u.asked), None)
+
+
+def merge_unclear(
+    previous: Sequence[Unclear],
+    new: Sequence[Unclear],
+    delta: ProfileDelta | None,
+    turn_idx: int,
+    *,
+    clarified: bool,
+    cap_reached: bool = False,
+) -> list[Unclear]:
+    """Unresolved contradictions after this turn (persisted in the snapshot).
+
+    * An entry asked about on an earlier turn is dropped: the student has answered (or
+      let it go), and it is never asked twice.
+    * An entry whose field (or any field in its conflict group) got an update this turn
+      is resolved and dropped.
+    * ``clarified`` = this turn's reply asked the clarify question: the entry it asked
+      (:func:`pending_unclear` of ``previous``) is kept, marked asked.
+    * New entries are appended with ``turn_idx``; a new entry replaces an older one for
+      the same conflict group.
+    * ``cap_reached`` = ``MAX_CLARIFIES`` clarify questions have been asked (counting
+      this turn): entries not yet asked are dropped, since they never will be.
+    """
+    target = pending_unclear(previous) if clarified else None
+    out: list[Unclear] = []
+    for u in previous:
+        group = conflict_group(u.field)
+        if u.asked or (delta is not None and any(getattr(delta, f, None) for f in group)):
+            continue
+        out.append(u.model_copy(update={"asked": True}) if u is target else u)
+    for n in new:
+        out = [u for u in out if u.field not in conflict_group(n.field)]
+        out.append(n.model_copy(update={"turn_idx": turn_idx, "asked": False}))
+    if cap_reached:
+        out = [u for u in out if u.asked]
+    return out
+
+
+def describe_topic(
+    topic: PlannerTopic, profile: StudentProfile, unclear: Sequence[Unclear] = ()
+) -> str:
     """'location (how far from home ...)' — the hint line for the reply prompt. The
-    combined classes/strengths topic is named by its planner key."""
+    combined classes/strengths topic is named by its planner key; ``clarify`` names the
+    two statements."""
+    if topic == CLARIFY:
+        u = pending_unclear(unclear)
+        if u is not None:
+            about = UNCLEAR_LABELS.get(u.field, u.field.replace("_", " "))
+            other = (
+                f'"{u.conflicts_with}"'
+                if u.verbatim
+                else f'something like "{u.conflicts_with}" (not their exact words)'
+            )
+            return (
+                f'{CLARIFY} (about {about}, they said "{u.quote}" and also {other}; '
+                f"{TOPIC_GUIDANCE[CLARIFY]})"
+            )
     key = topic_key(topic, home_state_known(profile)) or topic
     name = STRENGTHS_SUBJECTS if key == STRENGTHS_SUBJECTS else topic
     return f"{name} ({TOPIC_GUIDANCE[key]})"

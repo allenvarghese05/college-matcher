@@ -202,9 +202,40 @@ NextTopic = Literal[
 ]
 
 
+class Unclear(_Strict):
+    """A contradiction the student left unresolved: two statements about the same field
+    that can't both be true. Nothing is stored for the field; the counselor asks which
+    one they meant (planner topic ``clarify``). Persisted in ``profile_snapshot.unclear``."""
+
+    field: str
+    quote: str = Field(description="Exact words from the latest student message.")
+    conflicts_with: str = Field(description="The other statement, in the student's words.")
+    turn_idx: int = -1
+    asked: bool = False  # the counselor already asked about it (never asked twice)
+    # conflicts_with is the student's exact words (a span of one of their messages);
+    # False = the extractor paraphrased it, so the counselor must not quote it as theirs
+    verbatim: bool = True
+
+
+# Fields that describe one thing: a contradiction on one is a contradiction on the group
+# ("within an hour of home" vs "anywhere out West" spans distance and regions). Flagging
+# one drops updates to every field in its group, and an update to any of them resolves it.
+CONFLICT_GROUPS: tuple[frozenset[str], ...] = (
+    frozenset({"max_distance_miles", "regions"}),
+    frozenset({"income_bracket", "budget_cap"}),
+    frozenset({"sat", "act"}),
+)
+
+
+def conflict_group(field: str) -> frozenset[str]:
+    """The fields a contradiction on ``field`` covers (itself, plus its group)."""
+    return next((g for g in CONFLICT_GROUPS if field in g), frozenset({field}))
+
+
 class ExtractionResult(_Strict):
     delta: ProfileDelta
     next_topic: NextTopic
+    unclear: list[Unclear] = Field(default_factory=list)
 
 
 LIST_FIELDS = frozenset(

@@ -13,12 +13,15 @@ Deterministic guards then drop anything the contract forbids:
 * updates whose ``quote`` is not an exact span (word-bounded) of the latest message;
 * ``regions`` outside the fixed vocabulary / USPS codes (full state names are mapped);
 * ``home_state`` that is not a US state (full names are mapped to USPS codes);
-* enum values outside their Literal (after case-insensitive normalisation).
+* enum values outside their Literal (after case-insensitive normalisation);
+* an update for a field the same extraction flagged as ``unclear`` (a contradiction is
+  asked about, never guessed); unclear entries need an exact quote too.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -44,7 +47,9 @@ from app.schemas import (
     NextTopic,
     ProfileDelta,
     StudentProfile,
+    Unclear,
     Update,
+    conflict_group,
 )
 
 log = get_logger(__name__)
@@ -111,8 +116,17 @@ class WireUpdate(_Wire):
     quote: str = Field(description="Exact words from the latest student message.")
 
 
+class WireUnclear(_Wire):
+    field: WireField
+    quote: str = Field(description="Exact words from the latest student message.")
+    conflicts_with: str = Field(
+        description="The other statement it conflicts with, in the student's words."
+    )
+
+
 class ExtractionWire(_Wire):
     updates: list[WireUpdate]
+    unclear: list[WireUnclear]
     next_topic: NextTopic
 
 
@@ -283,6 +297,36 @@ def sanitize(delta: ProfileDelta, latest: str) -> tuple[ProfileDelta, list[str]]
     return data, dropped
 
 
+def wire_unclear(
+    wire: ExtractionWire, latest: str, earlier_student: Sequence[str] = ()
+) -> list[Unclear]:
+    """Unclear entries whose quote is an exact span of the latest message, one per
+    conflict group. ``verbatim`` records whether ``conflicts_with`` is also the
+    student's exact words (in the latest message or an earlier student turn)."""
+    out: dict[frozenset[str], Unclear] = {}
+    for u in wire.unclear:
+        other = u.conflicts_with.strip()
+        group = conflict_group(u.field)
+        if not other or not quote_in(u.quote, latest) or group in out:
+            continue
+        verbatim = any(quote_in(other, t) for t in (latest, *earlier_student))
+        out[group] = Unclear(
+            field=u.field, quote=u.quote.strip(), conflicts_with=other, verbatim=verbatim
+        )
+    return list(out.values())
+
+
+def drop_unclear_fields(
+    delta: ProfileDelta, unclear: list[Unclear]
+) -> tuple[ProfileDelta, list[str]]:
+    """Remove updates for every field in a flagged entry's conflict group."""
+    covered = {f for u in unclear for f in conflict_group(u.field)}
+    flagged = [f for f in ProfileDelta.model_fields if f in covered and getattr(delta, f)]
+    if not flagged:
+        return delta, []
+    return delta.model_copy(update=dict.fromkeys(flagged)), flagged
+
+
 @dataclass
 class ExtractionOutcome:
     result: ExtractionResult
@@ -347,10 +391,21 @@ class Extractor:
         )
         conv = wire_to_delta(wire, latest)
         delta, dropped = sanitize(conv.delta, latest)
+        earlier = [t.text for t in history if t.role == "user"]
+        unclear = wire_unclear(wire, latest, earlier)
+        delta, flagged = drop_unclear_fields(delta, unclear)
         dropped = conv.dropped + dropped
         extra = {k: v for k, v in conv.extra_quotes.items() if getattr(delta, k) is not None}
         if stage is not None:
-            stage.set(prompt=prompt.id, dropped_fields=dropped, next_topic=wire.next_topic)
+            stage.set(
+                prompt=prompt.id,
+                dropped_fields=dropped,
+                next_topic=wire.next_topic,
+                unclear=[u.field for u in unclear],
+            )
         if dropped:
             log.info("extract_dropped_fields", fields=dropped)
-        return ExtractionOutcome(ExtractionResult(delta=delta, next_topic=wire.next_topic), extra)
+        if flagged:
+            log.info("extract_unclear_dropped", fields=flagged)
+        result = ExtractionResult(delta=delta, next_topic=wire.next_topic, unclear=unclear)
+        return ExtractionOutcome(result, extra)

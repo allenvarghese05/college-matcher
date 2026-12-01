@@ -7,15 +7,19 @@ from typing import Any
 import pytest
 
 from app.counselor.context import (
+    CLARIFY,
     LOCATION_PREF,
+    MAX_CLARIFIES,
     STRENGTHS_SUBJECTS,
     asked_from_history,
     describe_topic,
+    merge_unclear,
+    pending_unclear,
     plan_next_topic,
     planner_history,
     wants_matches,
 )
-from app.schemas import ProfileField, StudentProfile
+from app.schemas import ProfileDelta, ProfileField, StudentProfile, Unclear, Update
 
 
 def _p(**fields: Any) -> StudentProfile:
@@ -415,3 +419,97 @@ def test_activities_asked_even_when_one_was_named_in_passing() -> None:
     assert plan_next_topic(p, asked) == "activities"
     assert "what else they do" in describe_topic("activities", p)
     assert plan_next_topic(p, [*asked, "activities"]) == "location"
+
+
+# ------------------------------------------------------------------ clarify
+
+
+def _unclear(field: str = "max_distance_miles", *, asked: bool = False, turn: int = 4) -> Unclear:
+    return Unclear(
+        field=field,
+        quote="within an hour or two of home",
+        conflicts_with="open to anywhere out West",
+        turn_idx=turn,
+        asked=asked,
+    )
+
+
+def test_clarify_comes_before_follow_ups_and_the_intake() -> None:
+    p = _p(dream_without_money="games")
+    asked = ["dream_without_money"]
+    long_answer = "I would make video games all day with my friends"
+    assert plan_next_topic(p, asked, last_answer=long_answer) == "follow_up"
+    got = plan_next_topic(p, asked, last_answer=long_answer, unclear=[_unclear()])
+    assert got == CLARIFY
+    # an asked contradiction is never asked again
+    assert plan_next_topic(p, asked, unclear=[_unclear(asked=True)]) == "interests"
+
+
+def test_explicit_match_request_beats_clarify() -> None:
+    p = _p(**READY)
+    got = plan_next_topic(p, EARLY, student_wants_matches=True, unclear=[_unclear()])
+    assert got == "ready_to_recommend"
+
+
+def test_clarify_is_capped_per_session() -> None:
+    p = _p(**READY)
+    asked = [*EARLY, *[CLARIFY] * MAX_CLARIFIES]
+    assert plan_next_topic(p, asked, unclear=[_unclear()]) == "location"
+
+
+def test_clarify_hint_quotes_both_statements() -> None:
+    hint = describe_topic(CLARIFY, StudentProfile(), [_unclear()])
+    assert hint.startswith("clarify (about how far from home they'd go")
+    assert '"within an hour or two of home"' in hint and '"open to anywhere out West"' in hint
+    assert "Don't pick one for them" in hint
+
+
+def test_merge_unclear_lifecycle() -> None:
+    """Flagged -> asked on the clarify turn -> dropped after the student's answer."""
+    new = Unclear(field="max_distance_miles", quote="within an hour", conflicts_with="out West")
+    after_flag = merge_unclear([], [new], ProfileDelta(), 4, clarified=False)
+    assert [(u.turn_idx, u.asked) for u in after_flag] == [(4, False)]
+    assert pending_unclear(after_flag) is not None
+    after_ask = merge_unclear(after_flag, [], ProfileDelta(), 6, clarified=True)
+    assert [(u.turn_idx, u.asked) for u in after_ask] == [(4, True)]
+    assert pending_unclear(after_ask) is None
+    # the answer turn: dropped whether or not the student gave a usable answer
+    assert merge_unclear(after_ask, [], None, 8, clarified=False) == []
+
+
+def test_merge_unclear_resolved_by_an_update_and_replaced_per_field() -> None:
+    old = _unclear(turn=2)
+    answered = ProfileDelta(max_distance_miles=Update(value=120, confidence=0.9,
+                                                      quote="two hours"))  # fmt: skip
+    assert merge_unclear([old], [], answered, 4, clarified=False) == []
+    newer = _unclear(turn=0).model_copy(update={"quote": "close to home"})
+    merged = merge_unclear([old], [newer], ProfileDelta(), 4, clarified=False)
+    assert [(u.quote, u.turn_idx) for u in merged] == [("close to home", 4)]
+    # clarifying marks only the oldest pending entry
+    two = [_unclear("size_pref", turn=2), _unclear(turn=3)]
+    merged = merge_unclear(two, [], ProfileDelta(), 4, clarified=True)
+    assert [(u.field, u.asked) for u in merged] == [
+        ("size_pref", True),
+        ("max_distance_miles", False),
+    ]
+
+
+def test_merge_unclear_resolves_and_replaces_by_conflict_group() -> None:
+    old = _unclear("max_distance_miles", turn=2)
+    regions = ProfileDelta(regions=Update(value=["west"], confidence=0.9, quote="the West"))
+    assert merge_unclear([old], [], regions, 4, clarified=False) == []  # answered via regions
+    newer = _unclear("regions", turn=0)
+    merged = merge_unclear([old], [newer], ProfileDelta(), 4, clarified=False)
+    assert [u.field for u in merged] == ["regions"]
+
+
+def test_merge_unclear_drops_unasked_entries_once_the_cap_is_reached() -> None:
+    two = [_unclear("size_pref", turn=2), _unclear(turn=3)]
+    merged = merge_unclear(two, [], ProfileDelta(), 4, clarified=True, cap_reached=True)
+    assert [(u.field, u.asked) for u in merged] == [("size_pref", True)]
+
+
+def test_clarify_hint_does_not_quote_a_paraphrase_as_the_students_words() -> None:
+    u = _unclear().model_copy(update={"verbatim": False})
+    hint = describe_topic(CLARIFY, StudentProfile(), [u])
+    assert 'something like "open to anywhere out West" (not their exact words)' in hint

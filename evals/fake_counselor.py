@@ -48,6 +48,7 @@ INTAKE_ORDER: tuple[str, ...] = (
 COMBINED_QUESTION = "Which classes do you like most, and what do you feel you're good at?"
 QUESTIONS: dict[str, str] = {
     "follow_up": "Oh, that's cool. What is it about that that you enjoy most?",
+    "clarify": "Hmm, you mentioned two different things there. Which one feels more like you?",
     "interests": "Nice to meet you! What do you like doing in your free time?",
     "dream_without_money": (
         "If money weren't involved and you weren't getting paid, what would you happily do "
@@ -152,7 +153,7 @@ def fake_extraction(latest: str, recent: str = "") -> dict[str, Any]:
     if asked:
         i = INTAKE_ORDER.index(asked[-1]) + 1
         nxt = INTAKE_ORDER[i] if i < len(INTAKE_ORDER) else "ready_to_recommend"
-    return {"updates": updates, "next_topic": nxt}
+    return {"updates": updates, "unclear": [], "next_topic": nxt}
 
 
 LOCATION_PREF_QUESTION = (
