@@ -150,18 +150,24 @@ QUALITY_FIELDS: dict[str, tuple[str, ...]] = {
 }
 # Core intake, asked before matches are offered: the dream question and interests,
 # then favorite classes/strengths and activities (they feed interests -> majors
-# matching, so they must come before the offer), home state, the quality checklist,
-# then money (which follows naturally from "what matters most" and completes
-# readiness last).
+# matching, so they must come before the offer), home state, money, then the quality
+# checklist. Money comes right after home state so readiness completes before the
+# checklist: with follow-ups, money last left it around turn 10 (live re-run
+# 2026-11-30: 3 of 36 students never became ready in 12 turns). The offer still waits
+# for the checklist.
 CORE_ORDER: tuple[str, ...] = (
     "dream_without_money",
     "interests",
     STRENGTHS_SUBJECTS,
     "activities",
     "location",
-    *QUALITY_CHECKLIST,
     "money",
+    *QUALITY_CHECKLIST,
 )
+# Topics skipped only once asked, never because the profile already has the field: one
+# activity named in passing (often in a follow-up answer) is not the student's list, and
+# skipping the broad question cut activities recall from 0.86 to 0.57 in the live re-run.
+ASK_EVEN_IF_KNOWN: frozenset[str] = frozenset({"activities"})
 # Follow-ups: after a substantive answer to one of these open topics, the next turn asks
 # ONE follow-up about that answer (persisted as the hint "follow_up") before moving on,
 # so the conversation digs in instead of marching down the checklist.
@@ -170,6 +176,9 @@ FOLLOW_UP_AFTER: frozenset[str] = frozenset(
     {"dream_without_money", "interests", STRENGTHS_SUBJECTS, "activities"}
 )
 FOLLOW_UP_MIN_WORDS = 6
+# At most this many follow-ups per session: each one delays readiness by a turn (one
+# live re-run student had four and was never asked about income).
+MAX_FOLLOW_UPS = 2
 _NON_ANSWER = re.compile(
     r"\b(i\s+(?:do\s*n['’]?t|dunno)\s+know|not\s+sure|no\s+idea|idk|nothing\s+really|"
     r"no\s+preference|skip|pass)\b",
@@ -366,9 +375,10 @@ def plan_next_topic(
        first missing readiness topic. This applies to this turn only; nothing persisted
        waives the checklist later.
     2. Core intake in ``CORE_ORDER`` (dream, interests, favorite classes + strengths,
-       activities, home state, location preference, size/setting, priorities, money); a
-       topic is skipped once covered by the profile or
-       once asked (a declined or "no preference" answer is never re-asked).
+       activities, home state, money, location preference, size/setting, priorities); a
+       topic is skipped once asked (a declined or "no preference" answer is never
+       re-asked) or once covered by the profile, except topics in ``ASK_EVEN_IF_KNOWN``
+       (activities), which are always asked once.
     3. Readiness still missing after everything was asked once: re-ask the first missing
        readiness topic (not the one asked on the immediately preceding turn), at most
        ``MAX_READINESS_ASKS`` asks per topic in all; past the cap, fall through to
@@ -382,7 +392,8 @@ def plan_next_topic(
     Follow-ups (only when ``last_answer``, the student's latest message, is given): if
     the previous hint was an open topic in ``FOLLOW_UP_AFTER`` and the answer is
     substantive (:func:`is_substantive`), this turn is ``follow_up`` — one question
-    about that answer. Rule 1 still wins, and a follow-up never follows a follow-up.
+    about that answer, at most ``MAX_FOLLOW_UPS`` per session. Rule 1 still wins, and a
+    follow-up never follows a follow-up.
     """
     missing = profile.missing_for_recommendation()
     asked_set = set(asked)
@@ -391,7 +402,11 @@ def plan_next_topic(
 
     if student_wants_matches:
         return "ready_to_recommend" if not missing else first_missing[0]  # type: ignore[return-value]
-    if last in FOLLOW_UP_AFTER and is_substantive(last_answer):
+    if (
+        last in FOLLOW_UP_AFTER
+        and asked.count(FOLLOW_UP) < MAX_FOLLOW_UPS
+        and is_substantive(last_answer)
+    ):
         return FOLLOW_UP
 
     offered = (
@@ -400,7 +415,9 @@ def plan_next_topic(
         else offered_after_checklist
     )
     for key in CORE_ORDER:
-        if _covered(profile, key, missing) or key in asked_set:
+        if key in asked_set:
+            continue
+        if key not in ASK_EVEN_IF_KNOWN and _covered(profile, key, missing):
             continue
         if key == LOCATION_PREF and "home_state" in missing:
             continue  # asked once the home state is known (else it reads as "location")
@@ -431,7 +448,8 @@ TOPIC_GUIDANCE: dict[str, str] = {
     "favorite_subjects": "their favorite school subjects",
     STRENGTHS_SUBJECTS: "one combined question: which classes they enjoy most and what "
     "they feel they're good at",
-    "activities": "clubs, sports, jobs, volunteering or projects",
+    "activities": "clubs, sports, jobs, volunteering or projects; if they already "
+    "mentioned one, name it and ask what else they do",
     "work_values": "what they want from work",
     "ready_to_recommend": "offer their college matches",
     FOLLOW_UP: "one follow-up about what they just told you: what draws them to it, a "

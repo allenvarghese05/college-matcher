@@ -310,10 +310,10 @@ async def test_counselor_asks_location_size_and_priorities_before_offering_match
         ("I'm in robotics club", {"activities": _upd([Activity(name="robotics club")],
                                                      "robotics club")}),
         ("I live in Ohio", {"home_state": _upd("OH", "I live in Ohio")}),
-        ("no preference really", {}),
-        ("anywhere is fine", {}),
-        ("cost matters most", {"priorities": _upd(["cost"], "cost matters most")}),
         ("my parents make about 60k", {"income_bracket": _upd("48-75k", "60k")}),
+        ("anywhere is fine", {}),
+        ("no preference really", {}),
+        ("cost matters most", {"priorities": _upd(["cost"], "cost matters most")}),
         ("cool", {}),
     ]  # fmt: skip
     fake, sid = await _play(script, tmp_path)
@@ -324,18 +324,20 @@ async def test_counselor_asks_location_size_and_priorities_before_offering_match
         "strengths_subjects",  # one combined classes + strengths question
         "activities",
         "location",  # home state
-        "size_setting",  # state just asked (lag): move on instead of re-asking
+        "money",  # state just asked (lag): income comes next, before the checklist
         "location",  # now how far from home / regions
+        "size_setting",
         "priorities",
-        "money",
-        "academics",  # money just asked; readiness completes this turn
-        "ready_to_recommend",
+        "ready_to_recommend",  # checklist asked: offer once
+        "academics",
     ]
     assert "which state they live in" in topics[3] and "how far from home" in topics[5]
     assert "classes" in topics[1]
     offer = ["Offer matches now: yes" in n for n in notes]
-    assert offer == [False] * 9 + [True]
-    assert "Ready for recommendations: no" in notes[8]
+    assert offer == [False] * 8 + [True, False]
+    # readiness completes before the checklist does; the offer still waits for it
+    assert "Ready for recommendations: yes" in notes[6]
+    assert "Offer matches now: no" in notes[6]
     async with get_sessionmaker()() as db:
         persisted = (
             (
@@ -547,8 +549,8 @@ def test_voice_turns_get_the_spoken_style_addendum() -> None:
     chat, voice = reply_system_prompt("chat"), reply_system_prompt("voice")
     assert voice.startswith(chat) and "spoken out loud" in voice
     assert "spoken out loud" not in chat
-    assert reply_prompt_id("chat") == "counselor_reply.v4"
-    assert reply_prompt_id("voice") == "counselor_reply.v4+counselor_voice.v4"
+    assert reply_prompt_id("chat") == "counselor_reply.v5"
+    assert reply_prompt_id("voice") == "counselor_reply.v5+counselor_voice.v4"
 
 
 async def test_follow_up_is_planned_persisted_and_the_checklist_still_completes(

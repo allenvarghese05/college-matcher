@@ -2,8 +2,11 @@
 
 Same code path as the API: ``CounselorOrchestrator.handle_turn`` for every student
 message, then ``CounselorOrchestrator.recommend``. Each persona plays until the profile
-is ready plus ``--turns-after-ready`` more turns, or ``--max-turns``; then it asks for
-recommendations. Afterwards retrieval is re-run on the **gold** (hidden) and the
+is ready plus ``--turns-after-ready`` more turns AND the counselor has offered matches
+(planner hint ``ready_to_recommend``), or ``--max-turns``; then it asks for
+recommendations. Waiting for the offer matters since readiness completes before the
+location/size/priorities checklist (money is asked right after home state).
+Afterwards retrieval is re-run on the **gold** (hidden) and the
 **end-to-end** (extracted) profile for every mode (``evals/retrieval_eval.py``).
 
 Outputs ``evals/results/<run_id>/``::
@@ -231,6 +234,20 @@ async def _new_metrics(
     return out
 
 
+async def _offered(sm: async_sessionmaker[AsyncSession], sid: uuid.UUID) -> bool:
+    """True once any persisted planner hint for the session is ``ready_to_recommend``."""
+    async with sm() as db:
+        hit = await db.execute(
+            select(ProfileSnapshot.id)
+            .where(
+                ProfileSnapshot.session_id == sid,
+                ProfileSnapshot.next_topic == "ready_to_recommend",
+            )
+            .limit(1)
+        )
+        return hit.first() is not None
+
+
 def _report_dict(report: GroundednessReport) -> dict[str, Any]:
     return {
         "n_claims": report.n_claims,
@@ -368,7 +385,11 @@ async def run_persona(
             break
         if ready and ready_turn is None:
             ready_turn = t
-        if ready_turn is not None and t - ready_turn >= cfg.turns_after_ready:
+        if (
+            ready_turn is not None
+            and t - ready_turn >= cfg.turns_after_ready
+            and await _offered(sm, sid)
+        ):
             break
         if t + 1 < cfg.max_turns:
             student = await sim_step(reply)
