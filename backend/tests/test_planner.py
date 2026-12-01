@@ -30,26 +30,37 @@ EARLY = ["dream_without_money", STRENGTHS_SUBJECTS, "activities"]
 
 
 def test_ordering_from_the_profile_alone() -> None:
-    """dream -> interests -> classes+strengths -> activities -> home state -> location
-    pref -> size/setting -> priorities -> money -> offer matches, each step skipped once
-    the profile covers it."""
+    """dream -> interests -> classes+strengths -> activities -> home state -> money ->
+    location pref -> size/setting -> priorities -> offer matches, each step skipped once
+    the profile covers it (activities only once asked)."""
     steps = [
         ({}, "dream_without_money"),
         ({"dream_without_money": "games"}, "interests"),
         ({"interests": ["coding"]}, "strengths"),  # the combined question
         ({"favorite_subjects": ["art"]}, "strengths"),  # still needs strengths
         ({"strengths": ["drawing"]}, "activities"),
-        ({"activities": [{"name": "robotics"}]}, "location"),
-        ({"home_state": "OH"}, "location"),  # now the distance/regions question
-        ({"max_distance_miles": 300}, "size_setting"),
-        ({"size_pref": "medium"}, "priorities"),
-        ({"priorities": ["cost"]}, "money"),
-        ({"income_bracket": "48-75k"}, "ready_to_recommend"),
+        ({"activities": [{"name": "robotics"}]}, "activities"),  # still asked once
+        ({"home_state": "OH"}, "activities"),
+        ({"income_bracket": "48-75k"}, "activities"),
     ]
     acc: dict[str, Any] = {}
     for add, want in steps:
         acc.update(add)
         assert plan_next_topic(_p(**acc)) == want, acc
+    asked = ["activities"]
+    steps = [
+        ({}, "location"),  # the profile has OH: the distance/regions question
+        ({"max_distance_miles": 300}, "size_setting"),
+        ({"size_pref": "medium"}, "priorities"),
+        ({"priorities": ["cost"]}, "ready_to_recommend"),
+    ]
+    for add, want in steps:
+        acc.update(add)
+        assert plan_next_topic(_p(**acc), asked) == want, acc
+    acc.pop("home_state"), acc.pop("income_bracket")
+    assert plan_next_topic(_p(**acc), asked) == "location"  # home state
+    acc["home_state"] = "OH"
+    assert plan_next_topic(_p(**acc), asked) == "money"  # income right after the home state
 
 
 def test_ready_profile_still_asks_the_quality_checklist_first() -> None:
@@ -77,7 +88,9 @@ def test_lag_does_not_repeat_the_question_just_asked() -> None:
     (the student is answering it now), so the counselor moves on."""
     p = _p(dream_without_money="games", interests=["art"])
     assert plan_next_topic(p, ["dream_without_money", STRENGTHS_SUBJECTS]) == "activities"
-    assert plan_next_topic(p, [*EARLY, "location"]) == "size_setting"
+    # home state just asked (not yet in the profile): income next, not the state again
+    assert plan_next_topic(p, [*EARLY, "location"]) == "money"
+    assert plan_next_topic(p, [*EARLY, "location", "money"]) == "size_setting"
 
 
 def test_evasive_student_readiness_re_asks_are_capped() -> None:
@@ -344,3 +357,23 @@ def test_follow_up_is_recorded_in_history_and_described() -> None:
     history = [(StudentProfile(), "dream_without_money"), (p, "follow_up")]
     assert asked_from_history(history) == ["dream_without_money", "follow_up"]
     assert describe_topic("follow_up", p).startswith("follow_up (one follow-up")
+
+
+def test_follow_ups_are_capped_per_session() -> None:
+    p = _p(dream_without_money="make video games", interests=["art"])
+    asked = ["dream_without_money", "follow_up", "interests", "follow_up", STRENGTHS_SUBJECTS]
+    assert plan_next_topic(p, asked[:1], last_answer=LONG) == "follow_up"
+    assert plan_next_topic(p, asked[:3], last_answer=LONG) == "follow_up"
+    # two follow-ups already: the third substantive answer moves on
+    assert plan_next_topic(p, asked, last_answer=LONG) == "activities"
+
+
+def test_activities_asked_even_when_one_was_named_in_passing() -> None:
+    """A follow-up answer that names one activity fills the field, but the broad
+    activities question is still asked once (it was skipped in 23 of 36 live sessions)."""
+    p = _p(dream_without_money="games", interests=["art"], strengths=["drawing"],
+           favorite_subjects=["art"], activities=[{"name": "drawing a comic"}])  # fmt: skip
+    asked = ["dream_without_money", "follow_up", STRENGTHS_SUBJECTS]
+    assert plan_next_topic(p, asked) == "activities"
+    assert "what else they do" in describe_topic("activities", p)
+    assert plan_next_topic(p, [*asked, "activities"]) == "location"

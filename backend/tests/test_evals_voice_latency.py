@@ -102,6 +102,11 @@ def test_arm_voice_prompt_versions() -> None:
     assert "about 40 words at most" in v1 and "under 35 words" in v2
     # voice-latency-1 arms stay pinned to the prompt that run used
     assert vl.system_for(vl.ARMS["sonnet"]) == v1 and vl.voice_version(vl.ARMS["haiku"]) == 1
+    # every recorded arm ran with reply prompt v4, whatever the app has since moved to
+    from app.counselor.prompts import load_prompt
+
+    reply_v4 = load_prompt("counselor_reply", 4).text
+    assert all(vl.system_for(a).startswith(reply_v4 + "\n\n") for a in vl.ARMS.values())
     unpinned = vl.Arm("x", "claude-sonnet-5-5")  # unpinned = exactly what the app sends
     assert vl.system_for(unpinned) == reply_system_prompt("voice")
 

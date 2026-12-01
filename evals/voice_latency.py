@@ -67,17 +67,20 @@ class Arm:
     thinking: dict[str, Any] | None = None  # None = model default (adaptive)
     cache_history: bool = False
     voice_prompt: int | None = None  # counselor_voice version; None = the active one
+    reply_prompt: int | None = None  # counselor_reply version; None = the active one
     note: str = ""
 
 
 ARMS: dict[str, Arm] = {
     a.name: a
     for a in (
-        # voice-latency-1 (speed); pinned to the voice prompt that run used
+        # Every arm is pinned to the prompts its run used (reply prompt v4 for all of them).
+        # voice-latency-1 (speed)
         Arm(
             "sonnet",
             "claude-sonnet-5-5",
             voice_prompt=1,
+            reply_prompt=4,
             note="today: Sonnet 5.5, low effort, adaptive thinking",
         ),
         Arm(
@@ -85,6 +88,7 @@ ARMS: dict[str, Arm] = {
             "claude-sonnet-5-5",
             thinking={"type": "between_tools"},
             voice_prompt=1,
+            reply_prompt=4,
             note="thinking off (between_tools)",
         ),
         Arm(
@@ -92,12 +96,14 @@ ARMS: dict[str, Arm] = {
             "claude-sonnet-5-5",
             cache_history=True,
             voice_prompt=1,
+            reply_prompt=4,
             note="also cache the history (breakpoint on the newest user message)",
         ),
         Arm(
             "haiku",
             "claude-haiku-5-5",
             voice_prompt=1,
+            reply_prompt=4,
             note="Haiku 5.5, low effort, adaptive thinking",
         ),
         Arm(
@@ -105,6 +111,7 @@ ARMS: dict[str, Arm] = {
             "claude-haiku-5-5",
             thinking={"type": "disabled"},
             voice_prompt=1,
+            reply_prompt=4,
             note="Haiku 5.5, thinking off",
         ),
         # voice-length (voice-latency-2): voice prompt v1 vs v2 on the same turns
@@ -113,6 +120,7 @@ ARMS: dict[str, Arm] = {
             "claude-sonnet-5-5",
             cache_history=True,
             voice_prompt=1,
+            reply_prompt=4,
             note="the app before the length fix: Sonnet, history cached, voice prompt v1",
         ),
         Arm(
@@ -120,6 +128,7 @@ ARMS: dict[str, Arm] = {
             "claude-sonnet-5-5",
             cache_history=True,
             voice_prompt=2,
+            reply_prompt=4,
             note="the app after the length fix: voice prompt v2",
         ),
         Arm(
@@ -127,6 +136,7 @@ ARMS: dict[str, Arm] = {
             "claude-sonnet-5-5",
             cache_history=True,
             voice_prompt=3,
+            reply_prompt=4,
             note="v2 plus review fixes (income fallback, grades reassurance, safety exception)",
         ),
         Arm(
@@ -134,10 +144,23 @@ ARMS: dict[str, Arm] = {
             "claude-sonnet-5-5",
             cache_history=True,
             voice_prompt=4,
+            reply_prompt=4,
             note="v3 plus: a two-part question counts as one; never self-correct aloud",
         ),
-        Arm("haiku-v1", "claude-haiku-5-5", voice_prompt=1, note="Haiku 5.5, voice prompt v1"),
-        Arm("haiku-v2", "claude-haiku-5-5", voice_prompt=2, note="Haiku 5.5, voice prompt v2"),
+        Arm(
+            "haiku-v1",
+            "claude-haiku-5-5",
+            voice_prompt=1,
+            reply_prompt=4,
+            note="Haiku 5.5, voice prompt v1",
+        ),
+        Arm(
+            "haiku-v2",
+            "claude-haiku-5-5",
+            voice_prompt=2,
+            reply_prompt=4,
+            note="Haiku 5.5, voice prompt v2",
+        ),
     )
 }
 BASELINE = "sonnet"  # default baseline; a run's meta.json can name another
@@ -167,7 +190,7 @@ def system_for(arm: Arm) -> str:
     from app.counselor.prompts import load_prompt
 
     voice = load_prompt("counselor_voice", arm.voice_prompt).text  # None = active version
-    return f"{load_prompt('counselor_reply').text}\n\n{voice}"
+    return f"{load_prompt('counselor_reply', arm.reply_prompt).text}\n\n{voice}"
 
 
 # ------------------------------------------------------------------ inputs
