@@ -154,7 +154,10 @@ QUALITY_FIELDS: dict[str, tuple[str, ...]] = {
 # checklist. Money comes right after home state so readiness completes before the
 # checklist: with follow-ups, money last left it around turn 10 (live re-run
 # 2026-11-30: 3 of 36 students never became ready in 12 turns). The offer still waits
-# for the checklist.
+# for the checklist. Academics (GPA/SAT/ACT, optional) is asked once at the end, right
+# before the offer: it drives the Safety/Target/Reach labels, and as a post-offer
+# enrichment topic it was asked before the offer in only 2 of 36 sessions (live re-run
+# 2026-12-01, GPA/SAT recall 0.23). Skipped if the student already gave a GPA or score.
 CORE_ORDER: tuple[str, ...] = (
     "dream_without_money",
     "interests",
@@ -163,6 +166,7 @@ CORE_ORDER: tuple[str, ...] = (
     "location",
     "money",
     *QUALITY_CHECKLIST,
+    "academics",
 )
 # Topics skipped only once asked, never because the profile already has the field: one
 # activity named in passing (often in a follow-up answer) is not the student's list, and
@@ -198,12 +202,8 @@ def is_substantive(answer: str | None) -> bool:
 
 # A missing readiness topic is asked at most this many times in all (1 + 2 re-asks).
 MAX_READINESS_ASKS = 3
-# Enrichment topics: asked once each after matches have been offered. (Academics stays
-# optional; a student who volunteers GPA/scores earlier is picked up by extraction.)
-ENRICH_ORDER: tuple[NextTopic, ...] = (
-    "academics",
-    "work_values",
-)
+# Enrichment topics: asked once each after matches have been offered.
+ENRICH_ORDER: tuple[NextTopic, ...] = ("work_values",)
 
 # Explicit match requests: a NARROW allow-list (SPEC §8). False negatives are cheap (the
 # "Show my matches" button is always there); false positives skip the checklist.
@@ -375,10 +375,10 @@ def plan_next_topic(
        first missing readiness topic. This applies to this turn only; nothing persisted
        waives the checklist later.
     2. Core intake in ``CORE_ORDER`` (dream, interests, favorite classes + strengths,
-       activities, home state, money, location preference, size/setting, priorities); a
-       topic is skipped once asked (a declined or "no preference" answer is never
-       re-asked) or once covered by the profile, except topics in ``ASK_EVEN_IF_KNOWN``
-       (activities), which are always asked once.
+       activities, home state, money, location preference, size/setting, priorities,
+       academics); a topic is skipped once asked (a declined or "no preference" answer
+       is never re-asked) or once covered by the profile, except topics in
+       ``ASK_EVEN_IF_KNOWN`` (activities), which are always asked once.
     3. Readiness still missing after everything was asked once: re-ask the first missing
        readiness topic (not the one asked on the immediately preceding turn), at most
        ``MAX_READINESS_ASKS`` asks per topic in all; past the cap, fall through to

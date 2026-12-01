@@ -328,13 +328,13 @@ async def test_counselor_asks_location_size_and_priorities_before_offering_match
         "location",  # now how far from home / regions
         "size_setting",
         "priorities",
-        "ready_to_recommend",  # checklist asked: offer once
-        "academics",
+        "academics",  # GPA / test scores, asked once before the offer
+        "ready_to_recommend",  # checklist and academics asked: offer once
     ]
     assert "which state they live in" in topics[3] and "how far from home" in topics[5]
     assert "classes" in topics[1]
     offer = ["Offer matches now: yes" in n for n in notes]
-    assert offer == [False] * 8 + [True, False]
+    assert offer == [False] * 9 + [True]
     # readiness completes before the checklist does; the offer still waits for it
     assert "Ready for recommendations: yes" in notes[6]
     assert "Offer matches now: no" in notes[6]
@@ -423,8 +423,8 @@ async def test_waiver_offer_is_repeated_once_after_the_checklist_is_answered(
         "activities",
         "location",  # distance / regions
         "size_setting",
-        "ready_to_recommend",  # the real offer, exactly once
         "academics",
+        "ready_to_recommend",  # the real offer, exactly once
     ]
     assert ["Offer matches now: yes" in n for n in _notes(fake)].count(True) == 2
 
@@ -549,8 +549,8 @@ def test_voice_turns_get_the_spoken_style_addendum() -> None:
     chat, voice = reply_system_prompt("chat"), reply_system_prompt("voice")
     assert voice.startswith(chat) and "spoken out loud" in voice
     assert "spoken out loud" not in chat
-    assert reply_prompt_id("chat") == "counselor_reply.v5"
-    assert reply_prompt_id("voice") == "counselor_reply.v5+counselor_voice.v4"
+    assert reply_prompt_id("chat") == "counselor_reply.v6"
+    assert reply_prompt_id("voice") == "counselor_reply.v6+counselor_voice.v4"
 
 
 async def test_follow_up_is_planned_persisted_and_the_checklist_still_completes(
