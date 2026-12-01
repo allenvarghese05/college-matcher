@@ -2,58 +2,72 @@
 
 > **Internal benchmark, not ground truth.** Simulated students (made-up personas), relevance labels judged by an LLM (not a human), and Scorecard data limits. See Caveats.
 
-Run `live-20261130-152135` · mode **record** · transport `anthropic` · simulator `qwen2.5:7b-instruct` · reply/extract `claude-sonnet-5-5` · recommend `claude-opus-5-5` · embedder `BAAI/bge-small-en-v1.5` · git `a39f3bea1e` · 2026-11-30
+Run `live-20261201-103918` · mode **record** · transport `anthropic` · simulator `qwen2.5:7b-instruct` · reply/extract `claude-sonnet-5-5` · recommend `claude-opus-5-5` · embedder `BAAI/bge-small-en-v1.5` · git `0e45ec1215` · 2026-12-01
 
-Personas: **36** (not_ready 3, ok 33)
+Personas: **36** (ok 36)
 
 ## Headline
 
 | Metric | Value |
 |---|---|
-| **Groundedness** (verified claims / all claims) — lead metric | **0.997** (1250/1254) |
-| Hallucinated-school rate (recs not in retrieved set) | 0.000 (0/304) |
-| Extraction precision / recall (micro, all fields) | 0.851 / 0.676 |
-| Extraction precision / recall (micro, `interests` scored as interest signal across fields — see Caveats) | 0.881 / 0.711 |
-| Questions-asked coverage (planned via next_topic) | 0.852 (0.745) |
-| recall@10 gold / e2e (hybrid_rerank) | 0.602 / 0.521 |
-| Sessions reaching recommendations | 33/36 |
-| Turns per session (mean / max) | 11.4 / 12 |
-| Cost per session (mean) | $0.1799 |
-| Simulator guard: multi-leak messages / character breaks / unasked reveals | 2 / 0 / 27 (of 411 messages) |
+| **Groundedness** (verified claims / all claims) — lead metric | **0.997** (1290/1294) |
+| Hallucinated-school rate (recs not in retrieved set) | 0.000 (0/322) |
+| Extraction precision / recall (micro, all fields) | 0.837 / 0.681 |
+| Extraction precision / recall (micro, `interests` scored as interest signal across fields — see Caveats) | 0.870 / 0.726 |
+| Questions-asked coverage (planned via next_topic) | 0.857 (0.706) |
+| recall@10 gold / e2e (hybrid_rerank) | 0.602 / 0.479 |
+| Sessions reaching recommendations | 36/36 |
+| Turns per session (mean / max) | 10.5 / 12 |
+| Cost per session (mean) | $0.1739 |
+| Simulator guard: multi-leak messages / character breaks / unasked reveals | 2 / 0 / 33 (of 377 messages) |
 
-## What changed since the previous run (`live-full-1`, 2026-11-20)
+## What changed since the previous run (`live-20261130-152135`, 2026-11-30)
 
-This run is the current app end to end. It has the fixed retriever live (not re-scored offline), follow-up questions (`counselor_reply.v4`), `recommender.v4` and history caching. Same 36 personas, Ollama simulator, 12-turn cap and settings. One run each, with a stochastic simulator, so read small differences as noise.
+This run measures the follow-up fix (merge `0e45ec1`):
+- at most two follow-ups per session;
+- the activities question is always asked once, naming any activity already mentioned;
+- money is asked right after the home state instead of last (`counselor_reply.v5`).
 
-| | `live-full-1` | this run |
+The eval harness also changed. It now stops at the later of two turns after readiness and the counselor's offer of matches, still within 12 turns. With money now before the location, size and priorities questions, stopping two turns after readiness would have cut sessions off before them. Same 36 personas, Ollama simulator and settings. One run each, with a stochastic simulator, so read small differences as noise.
+
+| | previous run | this run |
 |---|---|---|
-| Sessions reaching recommendations | 36 / 36 | 33 / 36 |
-| Follow-up questions per session (mean) | 0 | 2.4 |
-| Turn the student became ready (median, 1-based) | 8 | 10 |
-| Turns per session (mean) | 10.3 | 11.4 |
-| Activities topic asked | 29 / 36 sessions | 13 / 36 sessions |
-| Extraction precision / recall | 0.878 / 0.728 | 0.851 / 0.676 |
-| Questions-asked coverage | 0.887 | 0.852 |
-| recall@10 gold / e2e (hybrid_rerank, final labels) | 0.312 / 0.352 (old retriever, re-scored) | 0.602 / 0.521 |
-| Cost per session (all / completed only) | $0.2067 / $0.2067 | $0.1799 / $0.1900 |
+| Sessions reaching recommendations | 33 / 36 | 36 / 36 (35 offered by the counselor) |
+| Turn the student became ready (median, 1-based) | 10 | 8 |
+| Income first asked (median turn) | 9 | 7 |
+| Follow-ups per session (mean / max) | 2.4 / 4 | 2.0 / 2 |
+| Activities topic planned | 13 / 36 | 36 / 36 |
+| Academics (GPA, SAT/ACT) planned before the offer | 30 / 36 | 2 / 36 |
+| Grades mentioned by the counselor (any turn / only the last) | 25 / 4 | 20 / 14 |
+| Work values planned | 13 / 36 | 3 / 36 |
+| Sessions ending at the 12-turn cap | 22 | 2 |
+| Turns per session (mean) | 11.4 | 10.5 |
+| Extraction precision / recall | 0.851 / 0.676 | 0.837 / 0.681 |
+| Activities recall | 0.567 | 0.959 |
+| GPA / SAT recall | 0.731 / 0.769 | 0.231 / 0.231 |
+| Work values recall | 0.431 | 0.236 |
+| Questions-asked coverage | 0.852 | 0.857 |
+| recall@10 gold / e2e (hybrid_rerank) | 0.602 / 0.521 | 0.602 / 0.479 |
+| Cost per session (all / completed only) | $0.1799 / $0.1900 | $0.1739 / $0.1739 |
 
-- **Follow-ups make readiness later.** Paired by persona, every student became ready on the same turn or later, +0 to +4 turns, median +2. Leaving out the follow-up turns, the median is the same as before, so the follow-ups account for the shift.
-- **Three students ran out of the 12-turn cap:**
-  - jamal-md had four follow-ups and was never asked about income.
-  - maya-oh was asked about income on turn 11 and answered with a budget. The counselor asked again on turn 12 with the ranges, but the run ended before the student could answer.
-  - destiny-ms is an extraction miss, not clearly a follow-up effect. The planner did ask about interests, but "being a nurse" went only into `dream_without_money`, and neither `interests` nor `intended_majors` was captured. The previous run had `intended_majors: ["nursing"]`.
+"Planned" counts the planner's hint for a turn; "mentioned" uses keyword matching on the counselor's text (`evals/topics.py`).
 
-  A real student can keep talking past 12 turns, and the "Show my matches" button stays, so this is partly a harness limit. Still, matches arrive later.
-- **Follow-ups crowd out the activities question.** The activities topic was asked in 13 of 36 sessions, down from 29. A follow-up answer often names one activity ("drawing a comic"), and the planner then treats activities as covered and never asks the broad question. Activities recall fell from 0.856 to 0.567 and is the largest single part of the recall drop. Late fields lost a little too, because they're asked after readiness: GPA or test scores were never asked in 5 sessions (2 before), and ACT recall fell from 0.917 to 0.333, though only 12 personas have an ACT score. Candidate fixes are not counting a follow-up's activity as coverage, or capping follow-ups.
-- **Cost: −13% per session, mostly from recommendations.** By stage, the run total fell $0.96:
-  - Recommendations: −$0.90. Three sessions made no Opus call, and each recommendation got cheaper ($0.1256 to $0.1098), because the fixed retriever passes fewer candidates.
-  - Replies: −$0.16, from the history cache.
-  - Extraction: +$0.10, from the extra turns.
+- **Readiness is back.** Every student reached recommendations, a median two turns earlier (turn 8), mainly because money is now asked earlier. Only 2 sessions hit the turn cap, down from 22. One of them, tyler-wy, never got an offer; the harness asked for recommendations at the cap.
+- **Activities recovered.** The activities question was planned in every session, and recall rose from 0.567 to 0.959. Precision fell from 0.846 to 0.769, likely because a broader answer brings in items the persona's hidden profile doesn't list.
+- **New gap: grades and work values.** In the previous run, academics was usually planned on the turn right after money (27 of 30 sessions), while the counselor waited for the profile to catch up. With money earlier, that turn now goes to the distance question (25 of 35) or size and setting (8). Academics is now rarely planned before the offer (2 of 36 sessions), and work values once.
+  - The counselor still mentions grades in 20 sessions. In 14 of them that happens only on the last turn, usually inside the offer ("would you like to share your GPA…"), and the harness ends before the student can answer. GPA and SAT recall fell to 0.231.
+  - Much of this is the harness: a real student can keep talking after the offer. But a student who takes their matches at the offer now gives no GPA, so Safety / Target / Reach labels are left off more often.
+  - Candidate fix: ask academics once before the offer, then re-run.
+- **End-to-end retrieval fell (0.521 to 0.479), mostly from two of the 12 labeled personas.** jose-nm fell 0.375 and maya-oh 0.25. luis-il also fell (0.50 to 0.40), while ethan-vt and megan-ne rose; the other seven are unchanged. It is not the missing GPAs. jose-nm's GPA is the same in both runs and maya-oh has none in either. The three personas who lost their GPA kept or improved their recall.
+  - **jose-nm (0.50 to 0.12):** in one message he said he'd stay "within an hour or two of home", then that he's open to anywhere in the West. This is a scripted self-contradiction in his persona, and it didn't come out in the previous run. The extractor kept a 120-mile cap alongside the West region, and the cap filtered out good programs. Extractor fix: a later statement should replace an earlier one, even within one message.
+  - **maya-oh (0.50 to 0.25):** the previous run captured her budget cap ($22,000 a year) but not her income. This run captured her income (48–75k) but never asked what the family can pay, and her persona reveals the cap only when asked directly. So the bracket-default budget applied instead of her real one.
+  - 11 of the 120 end-to-end top-10 slots are unlabeled (13 before), so this recall is a lower bound.
+- **Cost is about the same per session, $0.17 (−3%).** Sessions are shorter, but every session now pays for a recommendation. Each recommendation got slightly cheaper ($0.1098 to $0.1039). Among completed sessions alone, cost fell 8.5%.
+- **Retrieval latency is back to normal**, p50 119 ms (290 ms in the previous run). That is consistent with the earlier note that the slowdown was machine load. The simulator is still slower than in `live-full-1` (p50 3.1 s against 2.1 s).
+- **Groundedness held** at 0.997 (1,290 / 1,294), and no recommended school fell outside the retrieved set (0 / 322).
+- **This run is text only.** Voice prompt v4 and its income fallback are still unmeasured.
 
-  Among completed sessions alone, cost fell 8%. The cache's own effect shows on replies: on turns 1–11, uncached input fell from 1,110 to 362 tokens and cost per reply from $0.00463 to $0.00364 (−21%), in line with `docs/voice_latency.md`. On turn 12, the first turn after the 20-message window slides, replies write no cache (0 cache-write tokens), so the gate (`history[0].idx == 0`) does its job.
-- **Groundedness held** at 0.997 (1250/1254), and no recommended school fell outside the retrieved set (0/304).
-- **Retrieval is slower** (p50 118 ms to 290 ms), mostly major matching (64 ms to 196 ms). The simulator was also twice as slow this run (p50 2.1 s to 4.2 s) on the same machine, so part of this may be load. It's still small next to the 29 s recommendation.
-- **This run is text only.** It never uses the voice prompt, so voice prompt v4 and its income fallback remain unmeasured.
+The comparison with `live-full-1` (old retriever, no follow-ups) is in the previous version of this file: `git show e461cc8:docs/results.md`.
 
 ## Retrieval: gold profile vs end-to-end (ablation)
 
@@ -61,14 +75,14 @@ Scored against `evals/labels/labels.yaml` (12 labeled persona(s) with a non-empt
 
 | mode | recall@10 gold | recall@10 e2e | nDCG@10 gold | nDCG@10 e2e | judged-P@10 gold | judged-P@10 e2e | unjudged@10 gold / e2e | n |
 |---|---|---|---|---|---|---|---|---|
-| sql_only | 0.181 | 0.236 | 0.158 | 0.169 | 0.236 | 0.296 | 0 / 26 | 12 / 12 |
-| hybrid | 0.441 | 0.460 | 0.436 | 0.414 | 0.433 | 0.394 | 0 / 5 | 12 / 12 |
-| hybrid_rerank | 0.602 | 0.521 | 0.564 | 0.451 | 0.556 | 0.491 | 0 / 13 | 12 / 12 |
+| sql_only | 0.181 | 0.241 | 0.158 | 0.202 | 0.236 | 0.229 | 0 / 19 | 12 / 12 |
+| hybrid | 0.441 | 0.446 | 0.436 | 0.407 | 0.433 | 0.471 | 0 / 4 | 12 / 12 |
+| hybrid_rerank | 0.602 | 0.479 | 0.564 | 0.474 | 0.556 | 0.551 | 0 / 11 | 12 / 12 |
 | hybrid_riasec_rerank | – | – | – | – | – | – | – | 0 (not implemented) |
 
-## Retrieval after the retriever fix (previous run `live-full-1`, re-scored offline)
+## Retrieval after the retriever fix (run `live-full-1`, re-scored offline)
 
-*Kept from the previous run's write-up. That run used the old retriever. This run (above) uses the fixed one live. Its end-to-end recall (0.521) is below the offline re-score here (0.615), partly because 13 of its 120 hybrid_rerank top-10 slots are schools nobody has labeled, which count as misses. It is a lower bound until those are judged.*
+*Kept from an earlier write-up. `live-full-1` used the old retriever; this run (above) uses the fixed one live. Its end-to-end recall (0.479) is below the offline re-score here (0.615), partly because 11 of its 120 hybrid_rerank top-10 slots are schools nobody has labeled, which count as misses. It is a lower bound until those are judged.*
 
 The `live-full-1` conversations ran on the old retriever. After labeling, the benchmark showed that its top 10s broke stated constraints: it silently widened the distance limit, applied no budget when none was given, and let far reaches in. The fix stops silent distance/region widening (it returns fewer schools and says so), allows only one disclosed relaxation (budget, to the bracket default, when fewer than 3 schools fit an impossible cap), uses a bracket-default budget when there is no cap, prices out-of-state publics at the out-of-state estimate, caps far reaches at 1 of 10, and treats "out of state" as a hard home-state exclusion. Both columns below are scored against the **same, final** labels (pool topped up; criteria.md changelog 2026-11-20) by re-running retrieval on the gold profiles and on each session's saved extracted profile, with no LLM calls (`evals/ablation.py --from-run live-full-1`). Unjudged@10 is 0 everywhere.
 
@@ -87,85 +101,85 @@ The `live-full-1` conversations ran on the old retriever. After labeling, the be
 | field | precision | recall | TP | FP | FN |
 |---|---|---|---|---|---|
 | home_state | 1.000 | 1.000 | 36 | 0 | 0 |
-| home_zip | 1.000 | 0.611 | 22 | 0 | 14 |
-| gpa | 0.905 | 0.731 | 19 | 2 | 7 |
-| sat | 1.000 | 0.769 | 10 | 0 | 3 |
-| act | 1.000 | 0.333 | 4 | 0 | 8 |
-| income_bracket | 1.000 | 0.944 | 34 | 0 | 2 |
-| budget_cap | 1.000 | 0.643 | 9 | 0 | 5 |
-| interests | 0.500 | 0.306 | 49 | 49 | 111 |
-| interests (any field) | 0.764 | 0.525 | 84 | 26 | 76 |
+| home_zip | 1.000 | 0.722 | 26 | 0 | 10 |
+| gpa | 0.857 | 0.231 | 6 | 1 | 20 |
+| sat | 1.000 | 0.231 | 3 | 0 | 10 |
+| act | 1.000 | 0.250 | 3 | 0 | 9 |
+| income_bracket | 0.944 | 0.944 | 34 | 2 | 2 |
+| budget_cap | 1.000 | 0.429 | 6 | 0 | 8 |
+| interests | 0.557 | 0.369 | 59 | 47 | 101 |
+| interests (any field) | 0.819 | 0.650 | 104 | 23 | 56 |
 | dream_without_money | 0.722 | 0.722 | 26 | 10 | 10 |
-| intended_majors | 0.825 | 0.750 | 33 | 7 | 11 |
-| strengths | 0.925 | 0.789 | 86 | 7 | 23 |
-| favorite_subjects | 0.986 | 1.000 | 72 | 1 | 0 |
-| activities | 0.846 | 0.567 | 55 | 10 | 42 |
-| work_values | 0.775 | 0.431 | 31 | 9 | 41 |
-| max_distance_miles | 0.920 | 0.920 | 23 | 2 | 2 |
-| regions | 0.808 | 0.600 | 42 | 10 | 28 |
+| intended_majors | 0.806 | 0.659 | 29 | 7 | 15 |
+| strengths | 0.870 | 0.734 | 80 | 12 | 29 |
+| favorite_subjects | 0.946 | 0.972 | 70 | 4 | 2 |
+| activities | 0.769 | 0.959 | 93 | 28 | 4 |
+| work_values | 0.944 | 0.236 | 17 | 1 | 55 |
+| max_distance_miles | 0.875 | 0.840 | 21 | 3 | 4 |
+| regions | 0.882 | 0.643 | 45 | 6 | 25 |
 | size_pref | 1.000 | 1.000 | 36 | 0 | 0 |
-| setting_pref | 0.971 | 0.917 | 33 | 1 | 3 |
-| priorities | 0.838 | 0.803 | 57 | 11 | 14 |
+| setting_pref | 0.970 | 0.889 | 32 | 1 | 4 |
+| priorities | 0.845 | 0.845 | 60 | 11 | 11 |
 
 `interests (any field)`: a hidden interest counts as recovered if it fuzzy-matches an extracted item in interests, strengths, activity names, the dream answer or favorite subjects (the extractor often files "good at drawing" under strengths). The strict `interests` row above is unchanged.
 
 ## Cost and latency
 
-Total $6.4768 (counselor $6.4768, simulator $0.0000); per turn $0.0069 (Sonnet reply + extraction); per recommendation $0.1098 (Opus + retrieval + groundedness).
+Total $6.2594 (counselor $6.2594, simulator $0.0000); per turn $0.0067 (Sonnet reply + extraction); per recommendation $0.1039 (Opus + retrieval + groundedness).
 
 | stage | n | p50 ms | p95 ms |
 |---|---|---|---|
-| sim | 411 | 4206.5 | 12976.3 |
-| extract | 411 | 1814.3 | 3102.5 |
-| reply_ttft | 411 | 1753.5 | 3457.9 |
-| reply_total | 411 | 2629.5 | 4444.2 |
-| retrieve | 33 | 289.9 | 1577.9 |
-| retrieve.major_match | 33 | 196.2 | 1103.4 |
-| retrieve.sql_filter | 33 | 83.3 | 472.0 |
-| retrieve.rerank | 33 | 2.1 | 22.6 |
-| recommend | 33 | 28780.8 | 32447.2 |
-| groundedness | 33 | 26.1 | 95.8 |
+| sim | 377 | 3141.5 | 7852.0 |
+| extract | 377 | 1904.0 | 2890.3 |
+| reply_ttft | 377 | 1473.2 | 3384.5 |
+| reply_total | 377 | 2477.5 | 4348.6 |
+| retrieve | 36 | 119.1 | 282.6 |
+| retrieve.major_match | 36 | 67.5 | 200.2 |
+| retrieve.sql_filter | 36 | 35.3 | 154.6 |
+| retrieve.rerank | 36 | 0.8 | 10.0 |
+| recommend | 36 | 28063.8 | 33974.9 |
+| groundedness | 36 | 21.7 | 112.5 |
 
 ## Per persona
 
 | persona | status | turns | groundedness | extraction P / R | coverage | cost |
 |---|---|---|---|---|---|---|
-| aaliyah-ga | ok | 12 | 1.000 | 0.833 / 0.667 | 0.833 | $0.1884 |
-| ana-nv | ok | 12 | 1.000 | 0.889 / 0.615 | 1.000 | $0.1819 |
-| austin-ok | ok | 12 | 1.000 | 0.913 / 0.700 | 0.882 | $0.2060 |
-| bella-la | ok | 12 | 1.000 | 0.909 / 0.741 | 0.889 | $0.1269 |
-| brandon-tn | ok | 10 | 1.000 | 0.760 / 0.655 | 0.765 | $0.2011 |
-| claire-ma | ok | 11 | 1.000 | 0.957 / 0.759 | 0.867 | $0.2004 |
-| destiny-ms | not_ready | 12 | – | 0.875 / 0.538 | 0.706 | $0.0741 |
-| diego-tx | ok | 11 | 1.000 | 0.760 / 0.679 | 0.875 | $0.1829 |
-| dylan-wv | ok | 11 | 1.000 | 0.833 / 0.769 | 0.812 | $0.2059 |
-| emily-pa | ok | 12 | 1.000 | 0.920 / 0.793 | 0.882 | $0.2136 |
-| ethan-vt | ok | 11 | 1.000 | 0.818 / 0.581 | 0.812 | $0.2061 |
-| grace-ks | ok | 12 | 0.974 | 0.917 / 0.759 | 0.824 | $0.2103 |
-| hannah-mt | ok | 11 | 1.000 | 0.800 / 0.593 | 0.824 | $0.1597 |
-| harper-ut | ok | 12 | 1.000 | 0.759 / 0.688 | 0.944 | $0.2127 |
-| isabella-fl | ok | 11 | 1.000 | 0.923 / 0.828 | 0.875 | $0.2017 |
-| jamal-md | not_ready | 12 | – | 0.842 / 0.516 | 0.765 | $0.0637 |
-| jasmine-ny | ok | 11 | 1.000 | 0.792 / 0.679 | 0.625 | $0.2189 |
-| jose-nm | ok | 12 | 1.000 | 0.857 / 0.667 | 0.875 | $0.1967 |
-| kaitlyn-nd | ok | 12 | 1.000 | 0.929 / 0.520 | 0.875 | $0.2232 |
-| kenji-hi | ok | 12 | 1.000 | 0.875 / 0.677 | 1.000 | $0.2188 |
-| kevin-mn | ok | 12 | 1.000 | 0.850 / 0.607 | 0.778 | $0.1933 |
-| lin-ca | ok | 10 | 0.976 | 0.800 / 0.615 | 0.824 | $0.1958 |
-| luis-il | ok | 12 | 1.000 | 0.810 / 0.680 | 0.875 | $0.1855 |
-| malik-sc | ok | 12 | 0.975 | 1.000 / 0.731 | 0.867 | $0.2034 |
-| marcus-al | ok | 12 | 1.000 | 0.812 / 0.619 | 0.867 | $0.0868 |
-| maya-oh | not_ready | 12 | – | 0.818 / 0.750 | 0.833 | $0.0676 |
-| megan-ne | ok | 12 | 1.000 | 0.933 / 0.583 | 0.933 | $0.1886 |
-| noah-wa | ok | 8 | 1.000 | 0.875 / 0.808 | 0.688 | $0.1436 |
-| oliver-or | ok | 11 | 1.000 | 0.880 / 0.733 | 0.875 | $0.2010 |
-| priya-nj | ok | 12 | 1.000 | 0.710 / 0.759 | 0.750 | $0.2127 |
-| riley-nh | ok | 11 | 1.000 | 0.826 / 0.633 | 0.867 | $0.2055 |
-| sam-ia | ok | 9 | 1.000 | 0.850 / 0.680 | 0.882 | $0.1842 |
-| sofia-az | ok | 11 | 1.000 | 0.905 / 0.576 | 1.000 | $0.1195 |
-| tyler-wy | ok | 12 | 1.000 | 0.783 / 0.667 | 0.824 | $0.1684 |
-| tyrell-mi | ok | 12 | 0.977 | 0.783 / 0.692 | 0.938 | $0.2070 |
-| zoe-co | ok | 12 | 1.000 | 0.960 / 0.774 | 0.938 | $0.2210 |
+| aaliyah-ga | ok | 10 | 1.000 | 0.800 / 0.533 | 0.833 | $0.1710 |
+| ana-nv | ok | 11 | 1.000 | 0.905 / 0.731 | 0.941 | $0.1698 |
+| austin-ok | ok | 11 | 1.000 | 0.846 / 0.733 | 0.824 | $0.1920 |
+| bella-la | ok | 10 | 1.000 | 1.000 / 0.741 | 0.778 | $0.1082 |
+| brandon-tn | ok | 10 | 1.000 | 0.900 / 0.621 | 0.824 | $0.1925 |
+| claire-ma | ok | 10 | 1.000 | 0.826 / 0.655 | 0.933 | $0.1883 |
+| destiny-ms | ok | 10 | 1.000 | 0.944 / 0.654 | 0.941 | $0.1106 |
+| diego-tx | ok | 9 | 0.977 | 0.680 / 0.607 | 0.750 | $0.1638 |
+| dylan-wv | ok | 10 | 1.000 | 0.900 / 0.692 | 0.812 | $0.1843 |
+| emily-pa | ok | 11 | 1.000 | 0.917 / 0.759 | 0.882 | $0.2042 |
+| ethan-vt | ok | 8 | 1.000 | 0.645 / 0.645 | 0.625 | $0.1855 |
+| grace-ks | ok | 11 | 0.974 | 1.000 / 0.690 | 0.882 | $0.1924 |
+| hannah-mt | ok | 10 | 1.000 | 0.783 / 0.667 | 0.941 | $0.1531 |
+| harper-ut | ok | 11 | 1.000 | 0.821 / 0.719 | 0.833 | $0.2110 |
+| isabella-fl | ok | 10 | 1.000 | 0.846 / 0.759 | 0.812 | $0.1857 |
+| jamal-md | ok | 11 | 1.000 | 0.947 / 0.581 | 0.941 | $0.1419 |
+| jasmine-ny | ok | 11 | 1.000 | 0.840 / 0.750 | 0.875 | $0.2275 |
+| jose-nm | ok | 12 | 1.000 | 0.783 / 0.667 | 0.938 | $0.1225 |
+| kaitlyn-nd | ok | 11 | 1.000 | 0.900 / 0.720 | 0.875 | $0.1969 |
+| kenji-hi | ok | 10 | 1.000 | 0.826 / 0.613 | 0.938 | $0.1904 |
+| kevin-mn | ok | 10 | 1.000 | 0.850 / 0.607 | 0.833 | $0.1759 |
+| lin-ca | ok | 10 | 1.000 | 0.850 / 0.654 | 0.882 | $0.1842 |
+| luis-il | ok | 10 | 1.000 | 0.500 / 0.480 | 0.312 | $0.1796 |
+| malik-sc | ok | 11 | 1.000 | 0.952 / 0.769 | 0.933 | $0.1889 |
+| marcus-al | ok | 11 | 1.000 | 0.765 / 0.619 | 0.867 | $0.0616 |
+| maya-oh | ok | 11 | 1.000 | 0.750 / 0.625 | 0.944 | $0.2010 |
+| megan-ne | ok | 11 | 1.000 | 0.773 / 0.708 | 0.933 | $0.1809 |
+| noah-wa | ok | 10 | 1.000 | 0.913 / 0.808 | 0.875 | $0.1430 |
+| oliver-or | ok | 11 | 1.000 | 0.778 / 0.700 | 0.812 | $0.1335 |
+| priya-nj | ok | 10 | 0.975 | 0.727 / 0.828 | 0.812 | $0.1945 |
+| riley-nh | ok | 10 | 1.000 | 0.870 / 0.667 | 0.933 | $0.1907 |
+| sam-ia | ok | 10 | 1.000 | 0.947 / 0.720 | 0.824 | $0.1829 |
+| sofia-az | ok | 11 | 1.000 | 0.955 / 0.636 | 0.944 | $0.1589 |
+| tyler-wy | ok | 12 | 1.000 | 0.909 / 0.741 | 0.941 | $0.2074 |
+| tyrell-mi | ok | 11 | 0.977 | 0.739 / 0.654 | 0.875 | $0.1944 |
+| zoe-co | ok | 11 | 1.000 | 1.000 / 0.774 | 0.938 | $0.1902 |
 
 ## Caveats
 
