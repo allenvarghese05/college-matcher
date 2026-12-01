@@ -14,7 +14,8 @@
 3. merge the extraction delta with ``schemas.apply_delta`` (an extraction failure of
    any kind is logged and never blocks the reply);
 4. persist profile snapshot (+ ``next_topic`` = the topic planned for this turn's reply;
-   written even when extraction fails so the "asked" history is complete), assistant
+   written even when extraction fails so the "asked" history is complete; + ``unclear``
+   = unresolved contradictions, ``context.merge_unclear``), assistant
    turn and ``turn_metric`` rows (``extract``, ``reply_ttft``, ``reply_total``);
 5. yield SSE events: ``token``* -> ``profile`` -> ``ready`` -> ``done`` (or ``error``).
 
@@ -32,7 +33,7 @@ import hashlib
 import json
 import time
 import uuid
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Sequence
 from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any, Protocol
@@ -52,10 +53,13 @@ from app.core.llm import (
 from app.core.logging import TurnLogger, get_logger
 from app.counselor import search_notes
 from app.counselor.context import (
+    CLARIFY,
+    MAX_CLARIFIES,
     HistoryTurn,
     PlannerHistory,
     PlannerTopic,
     describe_topic,
+    merge_unclear,
     plan_next_topic,
     planner_history,
     profile_json,
@@ -87,11 +91,13 @@ from app.schemas import (
     EvidenceSource,
     NetPriceBasis,
     NextTopic,
+    ProfileDelta,
     Recommendation,
     RecommendationOut,
     RecommendationSet,
     RetrievalMode,
     StudentProfile,
+    Unclear,
     apply_delta,
 )
 
@@ -168,23 +174,25 @@ async def latest_state(
 
 async def planner_state(
     db: AsyncSession, session_id: uuid.UUID
-) -> tuple[StudentProfile, PlannerHistory]:
-    """Latest profile + planner history: keys of every topic planned so far (oldest
-    first) and whether a real (non-waiver) offer was made, judged per offer against the
-    profile it was planned from."""
+) -> tuple[StudentProfile, PlannerHistory, list[Unclear]]:
+    """Latest profile + planner history (keys of every topic planned so far, oldest
+    first, and whether a real (non-waiver) offer was made, judged per offer against the
+    profile it was planned from) + the latest snapshot's unresolved contradictions."""
     snaps = (
         await db.execute(
-            select(ProfileSnapshot.profile, ProfileSnapshot.next_topic)
+            select(ProfileSnapshot.profile, ProfileSnapshot.next_topic, ProfileSnapshot.unclear)
             .where(ProfileSnapshot.session_id == session_id)
             .order_by(ProfileSnapshot.after_turn, ProfileSnapshot.created_at)
         )
     ).all()
     before = StudentProfile()
     pairs: list[tuple[StudentProfile, str | None]] = []
-    for profile_json_, topic in snaps:
+    unclear: list[Unclear] = []
+    for profile_json_, topic, unclear_json in snaps:
         pairs.append((before, topic))  # each hint was planned from the previous profile
         before = StudentProfile.model_validate(profile_json_)
-    return before, planner_history(pairs)
+        unclear = [Unclear.model_validate(u) for u in unclear_json or []]
+    return before, planner_history(pairs), unclear
 
 
 async def latest_profile(db: AsyncSession, session_id: uuid.UUID) -> StudentProfile:
@@ -329,6 +337,7 @@ def build_reply_messages(
     text: str,
     profile: StudentProfile,
     next_topic: PlannerTopic | None = None,
+    unclear: Sequence[Unclear] = (),
 ) -> list[dict[str, Any]]:
     """History window + new user message + a trailing mid-conversation system note.
 
@@ -347,7 +356,7 @@ def build_reply_messages(
         "Private counselor note (never reveal or quote it).\n"
         f"Known about the student: {profile_json(profile)}\n"
         f"Still needed before recommendations: {', '.join(missing) if missing else 'nothing'}\n"
-        f"Suggested next topic: {describe_topic(topic, profile)}\n"
+        f"Suggested next topic: {describe_topic(topic, profile, unclear)}\n"
         f"Ready for recommendations: {'yes' if not missing else 'no'}\n"
         f"Offer matches now: {'yes' if topic == 'ready_to_recommend' and not missing else 'no'}"
     )
@@ -384,7 +393,7 @@ class CounselorOrchestrator:
         source: EvidenceSource,
         assistant_text: str | None,
         interrupted: bool,
-        snapshot: tuple[StudentProfile, PlannerTopic | None] | None,
+        snapshot: tuple[StudentProfile, PlannerTopic | None, list[Unclear]] | None,
         metrics: list[dict[str, Any]],
     ) -> Turn | None:
         async with self.sessionmaker() as db:
@@ -395,6 +404,7 @@ class CounselorOrchestrator:
                         after_turn=user_idx,
                         profile=snapshot[0].model_dump(mode="json"),
                         next_topic=snapshot[1],
+                        unclear=[u.model_dump(mode="json") for u in snapshot[2]] or None,
                     )
                 )
             assistant_turn: Turn | None = None
@@ -416,7 +426,7 @@ class CounselorOrchestrator:
         async with self.sessionmaker() as db:
             await get_chat_session(db, session_id)
             history = await recent_turns(db, session_id, self.history_window)
-            prev_profile, (asked, offered) = await planner_state(db, session_id)
+            prev_profile, (asked, offered), prev_unclear = await planner_state(db, session_id)
             max_idx = (
                 await db.execute(select(func.max(Turn.idx)).where(Turn.session_id == session_id))
             ).scalar_one_or_none()
@@ -435,6 +445,7 @@ class CounselorOrchestrator:
             student_wants_matches=wants_matches(text, previous_offer=previous_offer),
             offered_after_checklist=offered,
             last_answer=text,
+            unclear=prev_unclear,
         )
         extractor = self.extractor
 
@@ -453,7 +464,7 @@ class CounselorOrchestrator:
         stream = self.llm.stream_text(
             self.reply_model,
             reply_system_prompt(source),
-            build_reply_messages(history, text, prev_profile, topic),
+            build_reply_messages(history, text, prev_profile, topic, prev_unclear),
             effort=self.reply_effort,
             max_tokens=self.reply_max_tokens,
             # Cache the history only while the window still starts at the session's first
@@ -502,6 +513,7 @@ class CounselorOrchestrator:
                 # for the extraction and save its profile. Topic None = the planned
                 # question was never heard, so it doesn't count as asked.
                 stop_profile: StudentProfile | None = None
+                stop_unclear: list[Unclear] = []
                 hard_cancel = False
                 try:
                     outcome = await asyncio.wait_for(
@@ -511,6 +523,11 @@ class CounselorOrchestrator:
                     stop_profile = add_extra_evidence(
                         stop_profile, outcome.extra_quotes, user_idx, source
                     )
+                    stop_unclear = merge_unclear(
+                        prev_unclear, outcome.result.unclear, outcome.result.delta, user_idx,
+                        clarified=False,
+                        cap_reached=asked.count(CLARIFY) >= MAX_CLARIFIES,
+                    )  # fmt: skip
                 except asyncio.CancelledError:  # hard cancel: save the turn, then re-raise
                     extract_task.cancel()
                     hard_cancel = True
@@ -525,7 +542,9 @@ class CounselorOrchestrator:
                         source=source,
                         assistant_text="".join(reply_parts) if reply_parts else None,
                         interrupted=True,
-                        snapshot=None if stop_profile is None else (stop_profile, None),
+                        snapshot=(
+                            None if stop_profile is None else (stop_profile, None, stop_unclear)
+                        ),
                         metrics=list(tl.stages),
                     )
                 )
@@ -535,10 +554,13 @@ class CounselorOrchestrator:
         # 3. merge extraction — any failure keeps the previous profile
         profile = prev_profile
         extracted = False
+        new_unclear: list[Unclear] = []
+        delta: ProfileDelta | None = None
         try:
             outcome = await extract_task
             profile = apply_delta(prev_profile, outcome.result.delta, user_idx, source)
             profile = add_extra_evidence(profile, outcome.extra_quotes, user_idx, source)
+            new_unclear, delta = outcome.result.unclear, outcome.result.delta
             extracted = True
         except Exception as exc:
             log.error("extract_failed", error=type(exc).__name__)
@@ -551,8 +573,13 @@ class CounselorOrchestrator:
             metrics.append({"stage": "reply_ttft", "ms": stream.ttft_ms, "model": self.reply_model})
         assistant_text = "".join(reply_parts)
         replied = reply_error is None or bool(reply_parts)
-        snapshot: tuple[StudentProfile, PlannerTopic | None] | None = (
-            (profile, topic if replied else None) if (extracted or replied) else None
+        clarified = replied and topic == CLARIFY
+        unclear = merge_unclear(
+            prev_unclear, new_unclear, delta, user_idx, clarified=clarified,
+            cap_reached=asked.count(CLARIFY) + clarified >= MAX_CLARIFIES,
+        )  # fmt: skip
+        snapshot: tuple[StudentProfile, PlannerTopic | None, list[Unclear]] | None = (
+            (profile, topic if replied else None, unclear) if (extracted or replied) else None
         )
         assistant_turn = await self._persist_turn(
             session_id=session_id,

@@ -154,6 +154,8 @@ class ProfileSnapshot(Base):
     next_topic: Mapped[str | None] = mapped_column(
         String(32)
     )  # topic planned for that turn's reply
+    # unresolved contradictions after that turn (schemas.Unclear dumps); NULL = none
+    unclear: Mapped[list | None] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = _now()
 
 

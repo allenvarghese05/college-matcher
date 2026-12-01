@@ -18,7 +18,14 @@ from app.counselor.orchestrator import (
 )
 from app.db.models import ChatSession, ProfileSnapshot, Turn, TurnMetricRow
 from app.db.session import get_sessionmaker
-from app.schemas import Activity, ExtractionResult, ProfileDelta, StudentProfile, Update
+from app.schemas import (
+    Activity,
+    ExtractionResult,
+    ProfileDelta,
+    StudentProfile,
+    Unclear,
+    Update,
+)
 from tests.counselor_fixtures import ScriptedAnthropic, ScriptedParse, ScriptedStream, to_wire
 
 pytestmark = pytest.mark.usefixtures("requires_db")
@@ -549,8 +556,8 @@ def test_voice_turns_get_the_spoken_style_addendum() -> None:
     chat, voice = reply_system_prompt("chat"), reply_system_prompt("voice")
     assert voice.startswith(chat) and "spoken out loud" in voice
     assert "spoken out loud" not in chat
-    assert reply_prompt_id("chat") == "counselor_reply.v6"
-    assert reply_prompt_id("voice") == "counselor_reply.v6+counselor_voice.v4"
+    assert reply_prompt_id("chat") == "counselor_reply.v7"
+    assert reply_prompt_id("voice") == "counselor_reply.v7+counselor_voice.v4"
 
 
 async def test_follow_up_is_planned_persisted_and_the_checklist_still_completes(
@@ -580,3 +587,134 @@ async def test_follow_up_is_planned_persisted_and_the_checklist_still_completes(
     assert topics[:3] == ["dream_without_money", "follow_up", "strengths_subjects"]
     assert topics.count("follow_up") == 1
     assert topics[-1] == "ready_to_recommend"
+
+
+async def test_contradiction_is_asked_about_once_then_dropped(tmp_path: Path) -> None:
+    """The extractor flags a contradiction (stores neither side); the next reply asks
+    which one the student meant, quoting both; the entry is marked asked on that turn
+    and dropped after the student's answer, which fills the field."""
+    flagged = Unclear(field="max_distance_miles", quote="within an hour or two of home",
+                      conflicts_with="open to anywhere out West")  # fmt: skip
+    turns = [
+        ("I love coding. I'd stay within an hour or two of home, but I'm open to anywhere "
+         "out West", ExtractionResult(
+             delta=ProfileDelta(interests=_upd(["coding"], "I love coding")),
+             next_topic="money", unclear=[flagged])),
+        ("I'd make games all day", ExtractionResult(
+            delta=ProfileDelta(dream_without_money=_upd("make games", "make games")),
+            next_topic="money")),
+        ("honestly two hours max", ExtractionResult(
+            delta=ProfileDelta(max_distance_miles=_upd(120, "two hours max")),
+            next_topic="money")),
+        ("ok", ExtractionResult(delta=ProfileDelta(), next_topic="money")),
+    ]  # fmt: skip
+    fake = ScriptedAnthropic()
+    for _text, result in turns:
+        fake.add_stream(ScriptedStream(chunks=["Okay."]))
+        fake.add_parse("ExtractionWire", ScriptedParse(output=to_wire(result)))
+    orch = _orch(fake, tmp_path)
+    sid = await _new_session()
+    for text, _ in turns:
+        await _collect(orch, sid, text)
+
+    topics = [n.split("Suggested next topic: ")[1].split("\n")[0] for n in _notes(fake)]
+    assert not topics[0].startswith("clarify")  # the profile lags one turn
+    assert topics[1].startswith("clarify (about how far from home they'd go")
+    assert '"within an hour or two of home"' in topics[1]
+    assert '"open to anywhere out West"' in topics[1]
+    assert not any(t.startswith("clarify") for t in topics[2:])  # asked once only
+    async with get_sessionmaker()() as db:
+        rows = (
+            await db.execute(
+                select(ProfileSnapshot.next_topic, ProfileSnapshot.unclear, ProfileSnapshot.profile)
+                .where(ProfileSnapshot.session_id == sid)
+                .order_by(ProfileSnapshot.after_turn)
+            )
+        ).all()
+    assert [r[0] for r in rows][1] == "clarify"
+    states = [[(u["field"], u["asked"]) for u in (r[1] or [])] for r in rows]
+    assert states == [
+        [("max_distance_miles", False)],
+        [("max_distance_miles", True)],
+        [],  # answered: the field got an update
+        [],
+    ]
+    assert rows[0][2]["max_distance_miles"]["value"] is None  # neither side was stored
+    assert rows[2][2]["max_distance_miles"]["value"] == 120
+
+
+def _flagged_turn() -> tuple[str, ExtractionResult]:
+    flagged = Unclear(field="max_distance_miles", quote="within an hour or two of home",
+                      conflicts_with="open to anywhere out West")  # fmt: skip
+    return (
+        "I love coding. I'd stay within an hour or two of home, but I'm open to anywhere "
+        "out West",
+        ExtractionResult(delta=ProfileDelta(interests=_upd(["coding"], "I love coding")),
+                         next_topic="money", unclear=[flagged]),
+    )  # fmt: skip
+
+
+async def _unclear_rows(sid: uuid.UUID) -> list[tuple[str | None, list[tuple[str, bool]]]]:
+    async with get_sessionmaker()() as db:
+        rows = (
+            await db.execute(
+                select(ProfileSnapshot.next_topic, ProfileSnapshot.unclear)
+                .where(ProfileSnapshot.session_id == sid)
+                .order_by(ProfileSnapshot.after_turn)
+            )
+        ).all()
+    return [(t, [(u["field"], u["asked"]) for u in (un or [])]) for t, un in rows]
+
+
+async def test_interrupted_clarify_turn_is_asked_again(tmp_path: Path) -> None:
+    """The student never heard the clarify question: the entry stays pending."""
+    text, result = _flagged_turn()
+    fake = ScriptedAnthropic()
+    fake.add_stream(ScriptedStream(chunks=["Okay."]))
+    fake.add_parse("ExtractionWire", ScriptedParse(output=to_wire(result)))
+    fake.add_stream(ScriptedStream(chunks=["You said ", "two things"], delay_s=0.3))
+    fake.add_parse("ExtractionWire", _extraction())
+    fake.add_stream(ScriptedStream(chunks=["Okay."]))
+    fake.add_parse("ExtractionWire", _extraction())
+    orch = _orch(fake, tmp_path)
+    sid = await _new_session()
+    await _collect(orch, sid, text)
+    agen = orch.handle_turn(sid, "sorry, what?")
+    await agen.__anext__()
+    await agen.aclose()
+    await _collect(orch, sid, "ok go on")
+    notes = _notes(fake)
+    assert "Suggested next topic: clarify" in notes[1]
+    assert "Suggested next topic: clarify" in notes[2]  # asked again
+    rows = await _unclear_rows(sid)
+    assert [r[1] for r in rows] == [
+        [("max_distance_miles", False)],
+        [("max_distance_miles", False)],  # interrupted: still pending
+        [("max_distance_miles", True)],
+    ]
+    assert [r[0] for r in rows][1:] == [None, "clarify"]
+
+
+async def test_clarify_counts_as_asked_when_extraction_fails_on_that_turn(
+    tmp_path: Path,
+) -> None:
+    text, result = _flagged_turn()
+    fake = ScriptedAnthropic()
+    fake.add_stream(ScriptedStream(chunks=["Okay."]))
+    fake.add_parse("ExtractionWire", ScriptedParse(output=to_wire(result)))
+    fake.add_stream(ScriptedStream(chunks=["Which one?"]))
+    fake.add_parse("ExtractionWire", RuntimeError("extractor down"))
+    fake.add_stream(ScriptedStream(chunks=["Okay."]))
+    fake.add_parse("ExtractionWire", _extraction())
+    orch = _orch(fake, tmp_path)
+    sid = await _new_session()
+    for t in (text, "hmm", "the West I guess"):
+        await _collect(orch, sid, t)
+    rows = await _unclear_rows(sid)
+    assert [r[0] for r in rows][1] == "clarify"
+    assert [r[1] for r in rows] == [
+        [("max_distance_miles", False)],
+        [("max_distance_miles", True)],  # the question was heard
+        [],  # never asked twice
+    ]
+    assert "clarify" not in _notes(fake)[2].split("Suggested next topic: ")[1].split("\n")[0]

@@ -24,7 +24,7 @@ from pydantic import BaseModel
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.counselor.extractor import ExtractionWire, WireUpdate
+from app.counselor.extractor import ExtractionWire, WireUnclear, WireUpdate
 from app.counselor.facts import institution_facts
 from app.counselor.groundedness import format_fact
 from app.db.models import CipCode, Institution, Program
@@ -493,7 +493,11 @@ def to_wire(result: ExtractionResult) -> ExtractionWire:
         for name in ProfileDelta.model_fields
         if (upd := getattr(result.delta, name)) is not None
     ]
-    return ExtractionWire(updates=updates, next_topic=result.next_topic)
+    unclear = [
+        WireUnclear(field=u.field, quote=u.quote, conflicts_with=u.conflicts_with)  # type: ignore[arg-type]
+        for u in result.unclear
+    ]
+    return ExtractionWire(updates=updates, unclear=unclear, next_topic=result.next_topic)
 
 
 def script_scenario(fake: ScriptedAnthropic) -> None:
