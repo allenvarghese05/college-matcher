@@ -556,8 +556,8 @@ def test_voice_turns_get_the_spoken_style_addendum() -> None:
     chat, voice = reply_system_prompt("chat"), reply_system_prompt("voice")
     assert voice.startswith(chat) and "spoken out loud" in voice
     assert "spoken out loud" not in chat
-    assert reply_prompt_id("chat") == "counselor_reply.v7"
-    assert reply_prompt_id("voice") == "counselor_reply.v7+counselor_voice.v4"
+    assert reply_prompt_id("chat") == "counselor_reply.v8"
+    assert reply_prompt_id("voice") == "counselor_reply.v8+counselor_voice.v4"
 
 
 async def test_follow_up_is_planned_persisted_and_the_checklist_still_completes(
@@ -718,3 +718,22 @@ async def test_clarify_counts_as_asked_when_extraction_fails_on_that_turn(
         [],  # never asked twice
     ]
     assert "clarify" not in _notes(fake)[2].split("Suggested next topic: ")[1].split("\n")[0]
+
+
+def test_reply_prompt_v8_forbids_claiming_unshared_facts() -> None:
+    from app.counselor.prompts import ACTIVE, load_prompt
+
+    assert ACTIVE["counselor_reply"] == 8
+    v8 = load_prompt("counselor_reply").text
+    assert "Only say the student told you something if they did" in v8
+    assert "If you're not sure, don't claim it." in v8
+    assert "the note says which ones they've shared" in v8
+
+
+def test_academics_turn_note_states_no_grades_on_record() -> None:
+    note = build_reply_messages([], "Cost, mostly.", StudentProfile(), "academics")[-1]
+    assert note["role"] == "system"
+    assert (
+        "Suggested next topic: academics (GPA and SAT or ACT, optional; "
+        "no GPA or test score on record before their latest message)"
+    ) in note["content"]

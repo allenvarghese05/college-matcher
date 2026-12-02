@@ -513,3 +513,17 @@ def test_clarify_hint_does_not_quote_a_paraphrase_as_the_students_words() -> Non
     u = _unclear().model_copy(update={"verbatim": False})
     hint = describe_topic(CLARIFY, StudentProfile(), [u])
     assert 'something like "open to anywhere out West" (not their exact words)' in hint
+
+
+def test_academics_hint_says_plainly_which_grades_are_on_record() -> None:
+    """Live run live-20261202-text: on the academics turn the counselor told two
+    students they'd already shared grades or skipped the SAT when the profile had
+    neither. The hint now states what the profile holds."""
+    assert describe_topic("academics", StudentProfile()) == (
+        "academics (GPA and SAT or ACT, optional; "
+        "no GPA or test score on record before their latest message)"
+    )
+    gpa = StudentProfile(gpa=ProfileField[float](value=3.1, confidence=0.9))
+    assert describe_topic("academics", gpa).endswith("on record: GPA; no test score yet)")
+    act = StudentProfile(act=ProfileField[int](value=24, confidence=0.9))
+    assert describe_topic("academics", act).endswith("on record: ACT; no GPA yet)")
