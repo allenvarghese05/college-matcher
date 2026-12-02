@@ -218,3 +218,70 @@ async def test_claude_simulator_records_cost_and_replays(tmp_path: Path) -> None
     assert t.text and t.cost_usd > 0
     replay = ClaudeSimulator(persona, LLMClient(mode="replay", cassette_dir=tmp_path))
     assert (await replay.opening()).text == t.text
+
+
+@pytest.mark.usefixtures("loaded_db")
+async def test_voice_source_runs_every_turn_as_voice(tmp_path: Path) -> None:
+    import uuid
+
+    from evals.run import config_from_args, parse_args
+    from sqlalchemy import select
+
+    from app.db.models import ChatSession, Turn
+
+    assert config_from_args(parse_args([])).source == "chat"
+    assert config_from_args(parse_args(["--source", "voice"])).source == "voice"
+    sm = get_sessionmaker()
+    res = await run(
+        _cfg(tmp_path, "record", "voice", personas="maya-oh", transport="fake",
+             skip_retrieval=True, source="voice"),
+        sessionmaker=sm,
+        embedder=FakeEmbedder(),
+    )  # fmt: skip
+    r = res.results[0]
+    assert res.summary["statuses"] == {"ok": 1} and r["source"] == "voice"
+    sid = uuid.UUID(r["session_id"])
+    async with sm() as db:
+        assert (await db.get(ChatSession, sid)).mode == "voice"  # type: ignore[union-attr]
+        sources = (await db.scalars(select(Turn.source).where(Turn.session_id == sid))).all()
+    assert sources and set(sources) == {"voice"}
+
+
+REAL_SLIPS = [  # the three self-corrections in voice-latency-3 (docs/voice_latency.md section 7)
+    "what's your role on the team? Wait, that's two questions. Let me say it one way: x?",
+    "proud of? Wait, that's two questions. Let me ask just one: what's your role?",
+    "the SAT or ACT? Hmm, that's two things in one. Better to keep it to one question.",
+]
+NOT_SLIPS = [
+    "Wait, you built a drone? That's awesome.",
+    "Actually, let me tell you what I see so far.",
+    "Just one question before I pull your matches: what state are you in?",
+    "We can take this one question at a time.",
+    "Sorry, I meant the West Coast schools.",
+    "Let me ask one more thing: what size school feels right?",
+]
+
+
+def test_self_correction_pattern_on_real_slips_and_ordinary_replies() -> None:
+    from evals.conversation_stats import SELF_CORRECTION
+
+    assert all(SELF_CORRECTION.search(x) for x in REAL_SLIPS)
+    assert not any(SELF_CORRECTION.search(x) for x in NOT_SLIPS)
+    calls = (REPO / "evals/voice_latency/voice-latency-3/calls.jsonl").read_text()
+    assert SELF_CORRECTION.search(calls)  # the recorded slips still match
+
+
+def test_conversation_stats_counts_clarify_and_self_corrections() -> None:
+    from evals.conversation_stats import stats
+
+    turns = [
+        {"idx": 0, "counselor": "What's your GPA?", "next_topic": "academics"},
+        {"idx": 1, "counselor": REAL_SLIPS[1], "next_topic": "clarify"},
+        {"idx": 2, "counselor": NOT_SLIPS[0], "next_topic": "money"},
+        {"idx": 3, "counselor": "The counselor couldn't reply. Please retry.", "next_topic": None},
+    ]
+    s = stats([{"persona": "jose-nm", "source": "voice", "ready_turn": 7, "turns": turns}])
+    assert s["clarify_turns"] == 1 and s["clarify_sessions"] == ["jose-nm"]
+    assert s["academics_sessions"] == 1 and s["ready"] == 1
+    assert s["replies"] == 3  # the error message isn't a reply
+    assert [(p, i) for p, i, _ in s["self_corrections"]] == [("jose-nm", 1)]

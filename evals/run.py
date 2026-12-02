@@ -173,6 +173,7 @@ class RunConfig:
     ollama_model: str = DEFAULT_OLLAMA_MODEL
     skip_retrieval: bool = False
     allow_dev_db: bool = False
+    source: str = "chat"  # "voice" adds the voice style prompt to every reply
     # per-step reservations for the budget guard (non-replay modes)
     est_turn_usd: float = EST_COST_PER_TURN
     est_recommend_usd: float = EST_COST_PER_RECOMMEND
@@ -315,7 +316,7 @@ async def run_persona(
         ollama_model=cfg.ollama_model,
     )
     async with sm() as db:
-        row = ChatSession(mode="text")
+        row = ChatSession(mode="voice" if cfg.source == "voice" else "text")
         db.add(row)
         await db.commit()
         sid = row.id
@@ -325,6 +326,7 @@ async def run_persona(
         "persona_path": str(persona.path),
         "run_id": cfg.run_id,
         "mode": cfg.mode,
+        "source": cfg.source,
         "sim": {"kind": cfg.sim, "model": getattr(sim, "model", "")},
         "session_id": str(sid),
         "status": "running",
@@ -354,7 +356,7 @@ async def run_persona(
     for t in range(cfg.max_turns):
         token = meter.reserve(est_turn)
         try:
-            events = [ev async for ev in orch.handle_turn(sid, student.text)]
+            events = [ev async for ev in orch.handle_turn(sid, student.text, source=cfg.source)]
             stages = await _new_metrics(sm, sid, seen)
         except BaseException:
             meter.release(token)
@@ -677,6 +679,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="allow a DATABASE_URL whose name doesn't end in _test (live runs on full data)",
     )
+    ap.add_argument(
+        "--source",
+        choices=["chat", "voice"],
+        default="chat",
+        help="voice: every reply uses the spoken style prompt (text in, no audio)",
+    )
     ap.add_argument("--estimate-only", action="store_true", help="print the estimate and exit")
     return ap.parse_args(argv)
 
@@ -704,6 +712,7 @@ def config_from_args(a: argparse.Namespace) -> RunConfig:
         ollama_model=a.ollama_model,
         skip_retrieval=a.skip_retrieval,
         allow_dev_db=a.allow_dev_db,
+        source=a.source,
     )
 
 
@@ -715,8 +724,9 @@ def main(argv: list[str] | None = None) -> int:
     est = estimate_cost(n, cfg.sim)
     real_api = cfg.mode in ("live", "record") and cfg.transport == "anthropic"
     print(
-        f"eval run: mode={cfg.mode} sim={cfg.sim} transport={cfg.transport} personas={n} "
-        f"max_turns={cfg.max_turns} budget={cfg.max_cost_usd}",
+        f"eval run: mode={cfg.mode} source={cfg.source} sim={cfg.sim} "
+        f"transport={cfg.transport} personas={n} max_turns={cfg.max_turns} "
+        f"budget={cfg.max_cost_usd}",
         flush=True,
     )
     if real_api or a.estimate_only:
