@@ -6,7 +6,7 @@ import json
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Literal, NamedTuple
+from typing import Any, Final, Literal, NamedTuple
 
 from app.schemas import (
     NextTopic,
@@ -464,7 +464,7 @@ TOPIC_GUIDANCE: dict[str, str] = {
     "priorities": "what matters most in a college: cost, career outcomes, prestige, "
     "location or overall fit",
     "money": "roughly which household income range their family is in",
-    "academics": "GPA and SAT or ACT (optional)",
+    "academics": "GPA and SAT or ACT, optional",
     "strengths": "what they're good at",
     "favorite_subjects": "their favorite school subjects",
     STRENGTHS_SUBJECTS: "one combined question: which classes they enjoy most and what "
@@ -537,6 +537,24 @@ def merge_unclear(
     return out
 
 
+ACADEMICS: Final = "academics"
+ACADEMIC_LABELS = {"gpa": "GPA", "sat": "SAT", "act": "ACT"}
+
+
+def academics_status(profile: StudentProfile) -> str:
+    """What the profile holds about grades, stated outright so the reply model doesn't
+    infer (or invent) that the student already shared them. Live runs showed it
+    claiming "you've already told me about grades" when the profile had none."""
+    known = [ACADEMIC_LABELS[f] for f in TOPIC_FIELDS[ACADEMICS] if _known(getattr(profile, f))]
+    # The note is planned from the profile before the latest message is extracted, so
+    # say "on record", not "hasn't shared": the latest message may hold a GPA.
+    if not known:
+        return "no GPA or test score on record before their latest message"
+    # Defensive: the planner only suggests academics when none is known.
+    gap = "no test score yet" if "GPA" in known else "no GPA yet"
+    return f"on record: {' and '.join(known)}; {gap}"
+
+
 def describe_topic(
     topic: PlannerTopic, profile: StudentProfile, unclear: Sequence[Unclear] = ()
 ) -> str:
@@ -558,6 +576,8 @@ def describe_topic(
             )
     key = topic_key(topic, home_state_known(profile)) or topic
     name = STRENGTHS_SUBJECTS if key == STRENGTHS_SUBJECTS else topic
+    if key == ACADEMICS:
+        return f"{name} ({TOPIC_GUIDANCE[key]}; {academics_status(profile)})"
     return f"{name} ({TOPIC_GUIDANCE[key]})"
 
 
